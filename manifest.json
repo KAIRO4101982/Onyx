@@ -1,8 +1,8 @@
 {
-  "name": "Onyx by KAIRO",
+  "name": "Onyx — by KAIRO",
   "short_name": "Onyx",
-  "description": "Onyx v2.0 by KAIRO \u2014 Private AI Workspace & Mini-App OS",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",
@@ -10,15 +10,15 @@
   "icons": [
     {
       "src": "./icon.png",
-      "sizes": "512x512",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
