@@ -1130,7 +1130,21 @@
         </div>
 
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Mini-App Launch Voice</h4><p>Plays mini-app audio or speaks welcome greeting</p></div>
+          <div class="toggle-info">
+            <h4>Mini-App Added Jarvis Voice</h4>
+            <p>Speaks when a new mini-app is installed in the Vault</p>
+            <div class="audio-picker-row">
+              <input type="file" id="miniappAddedAudioInput" accept="audio/*" style="display:none" onchange="pickSystemAudio('miniapp_added', event)" />
+              <button class="btn sm" onclick="document.getElementById('miniappAddedAudioInput').click()">Upload MP3</button>
+              <button class="btn sm" onclick="playSystemGreeting('miniapp_added', true)">Test</button>
+              <button class="btn sm danger" onclick="clearSystemAudio('miniapp_added')">Reset</button>
+              <span class="audio-tag" id="miniapp_addedAudioBadge" style="display:none;"></span>
+            </div>
+          </div>
+          <label class="switch"><input type="checkbox" data-setting="voiceMiniApp" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Mini-App Launch Voice</h4><p>Plays each mini-app's custom audio or speaks welcome greeting</p></div>
           <label class="switch"><input type="checkbox" data-setting="voiceMiniApp" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
@@ -1457,7 +1471,7 @@
       appOpenGreetingText: "Welcome, sir. What can I do for you?",
       geminiKey: "", geminiModel: "gemini-3.5-flash-lite", geminiCustomModel: "",
       firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG, welcomedUids: [],
-      systemAudioNames: { app_open: "", welcome: "", vault: "" },
+      systemAudioNames: { app_open: "", welcome: "", vault: "", miniapp_added: "" },
       updatedAt: Date.now()
     };
 
@@ -1504,7 +1518,7 @@
             appOpenGreetingText: parsed.appOpenGreetingText || "Welcome, sir. What can I do for you?",
             firebaseConfigRaw: (parsed.firebaseConfigRaw && parsed.firebaseConfigRaw.trim()) ? parsed.firebaseConfigRaw : DEFAULT_FIREBASE_CONFIG,
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-            systemAudioNames: { app_open: "", welcome: "", vault: "", ...(parsed.systemAudioNames || {}) },
+            systemAudioNames: { app_open: "", welcome: "", vault: "", miniapp_added: "", ...(parsed.systemAudioNames || {}) },
             projectFolders: Array.isArray(parsed.projectFolders) ? parsed.projectFolders : []
           };
           if (!Array.isArray(state.chats) || !state.chats.length) {
@@ -1698,7 +1712,12 @@
       } catch (e) { return false; }
     }
     async function playBundledAudio(url) {
-      try { const a = new Audio(url); await a.play(); return true; } catch (e) { return false; }
+      try {
+        const bustUrl = url + (url.includes("?") ? "&" : "?") + "v=6";
+        const a = new Audio(bustUrl);
+        await a.play();
+        return true;
+      } catch (e) { return false; }
     }
     async function playSystemGreeting(type, forceTest = false) {
       if (!forceTest && !state.settings.voiceMaster) return true;
@@ -1737,8 +1756,13 @@
       showToast("Greeting updated");
     }
     function refreshSystemAudioBadges() {
-      const defaults = { app_open: "Built-in Jarvis voice", welcome: "Pre-loaded: welcome.mp3", vault: "Pre-loaded: vault.mp3" };
-      ["app_open", "welcome", "vault"].forEach(t => {
+      const defaults = {
+        app_open: "Built-in Jarvis voice",
+        welcome: "Pre-loaded: welcome.mp3",
+        vault: "Pre-loaded: vault.mp3",
+        miniapp_added: "Pre-loaded: miniapp-added.mp3"
+      };
+      ["app_open", "welcome", "vault", "miniapp_added"].forEach(t => {
         const el = document.getElementById(t + "AudioBadge");
         if (!el) return;
         const nm = state.systemAudioNames[t];
