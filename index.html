@@ -658,7 +658,7 @@
 
         <label class="field-label">⚡ Gemini Model</label>
         <select id="geminiModelSelect" class="select-input">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast & Reliable)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast & Reliable)</option>
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra-Fast & Light)</option>
           <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Coding)</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy Fallback)</option>
@@ -978,7 +978,7 @@
     let state = {
       vaultPasscode: "1234", panicCode: "999", activeProjectId: null,
       projects: [], miniApps: [], sharedMemory: {}, schedule: [],
-      settings: { ...DEFAULT_SETTINGS }, geminiKey: "", geminiModel: "gemini-2.5-flash", geminiCustomModel: "",
+      settings: { ...DEFAULT_SETTINGS }, geminiKey: "", geminiModel: "gemini-3.5-flash-lite", geminiCustomModel: "",
       firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG, welcomedUids: [], systemAudioNames: { welcome: "", vault: "" }, updatedAt: Date.now()
     };
 
@@ -1013,6 +1013,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed, panicCode: parsed.panicCode || "999", firebaseConfigRaw: (parsed.firebaseConfigRaw && parsed.firebaseConfigRaw.trim()) ? parsed.firebaseConfigRaw : DEFAULT_FIREBASE_CONFIG, settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }, systemAudioNames: { welcome: "", vault: "", ...(parsed.systemAudioNames || {}) } };
+          if (state.geminiModel === "gemini-2.5-flash" || state.geminiModel === "models/gemini-2.5-flash") {
+            state.geminiModel = "gemini-3.5-flash-lite";
+          }
         }
       } catch (e) {}
       if (!state.projects || !state.projects.length) {
@@ -1415,7 +1418,9 @@
     }
 
     async function callGeminiAPI(contentsArray, systemText) {
-      const model = (state.geminiCustomModel && state.geminiCustomModel.trim()) ? state.geminiCustomModel.trim() : (state.geminiModel || "gemini-2.5-flash");
+      let model = (state.geminiCustomModel && state.geminiCustomModel.trim()) ? state.geminiCustomModel.trim() : (state.geminiModel || "gemini-3.5-flash-lite");
+      if (model === "gemini-2.5-flash" || model === "models/gemini-2.5-flash") model = "gemini-3.5-flash-lite";
+      model = model.replace(/^models\//, "");
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: systemText }] }, contents: contentsArray, generationConfig: { temperature: 0.35 } }) });
       const data = await res.json();
@@ -1741,7 +1746,7 @@
     function openSettingsLayer() {
       closeSidebar(); bindSettingsControls(); refreshSystemAudioBadges(); applyTheme();
       document.getElementById("geminiKeyInput").value = state.geminiKey || "";
-      document.getElementById("geminiModelSelect").value = state.geminiModel || "gemini-2.5-flash";
+      document.getElementById("geminiModelSelect").value = state.geminiModel || "gemini-3.5-flash-lite";
       document.getElementById("geminiCustomModelInput").value = state.geminiCustomModel || "";
       document.getElementById("firebaseConfigInput").value = state.firebaseConfigRaw || DEFAULT_FIREBASE_CONFIG;
       document.getElementById("settingsLayer").classList.add("open");
@@ -1775,7 +1780,6 @@
         try {
           cfg = JSON.parse(rawCfg);
         } catch (eJson) {
-          // Allow raw Firebase JS object copied straight from Firebase Console
           const normalized = rawCfg
             .replace(/(^|[^:])\/\/.*$/gm, "$1")
             .replace(/,\s*([}\]])/g, "$1")
@@ -1838,6 +1842,7 @@
             state.sharedMemory = { ...state.sharedMemory, ...(cloud.sharedMemory || {}) };
             state.schedule = cloud.schedule || state.schedule;
             state.settings = { ...DEFAULT_SETTINGS, ...(cloud.settings || {}) };
+            if (state.geminiModel === "gemini-2.5-flash" || state.geminiModel === "models/gemini-2.5-flash") state.geminiModel = "gemini-3.5-flash-lite";
             saveState(false); applyTheme(); renderSidebarProjects(); renderChat(); showToast("☁️ Synced latest data from Firebase");
           } else await pushStateToFirebase();
         } else await pushStateToFirebase();
