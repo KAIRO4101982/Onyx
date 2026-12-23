@@ -14,48 +14,56 @@
     :root {
       --bg-app: #000000;
       --bg-sidebar: #09090b;
-      --bg-surface: #111114;
-      --bg-surface-2: #18181d;
-      --bg-input: #141418;
-      --border: #232329;
-      --border-strong: #32323c;
-      --text-main: #f7f7f9;
-      --text-muted: #9a9aa6;
-      --text-dim: #666672;
+      --bg-surface: #111113;
+      --bg-surface-2: #18181b;
+      --bg-surface-hover: #202024;
+      --bg-input: #141417;
+      --bg-glass: rgba(18, 18, 21, 0.86);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-main: #f4f4f6;
+      --text-muted: #9b9ba6;
+      --text-dim: #63636e;
       --accent: #ffffff;
-      --accent-inv: #000000;
-      --accent-glow: rgba(255, 255, 255, 0.14);
+      --accent-inv: #09090b;
+      --accent-glow: rgba(255, 255, 255, 0.12);
       --emerald: #10b981;
       --amber: #f59e0b;
       --danger: #ef4444;
-      --sidebar-w: 292px;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --sidebar-w: 288px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
     }
 
     body.theme-charcoal {
-      --bg-app: #0e1015;
-      --bg-sidebar: #13161d;
-      --bg-surface: #181c25;
-      --bg-surface-2: #202532;
-      --bg-input: #1b202b;
-      --border: #282f3e;
-      --border-strong: #394256;
+      --bg-app: #0f1115;
+      --bg-sidebar: #14171d;
+      --bg-surface: #191d25;
+      --bg-surface-2: #212631;
+      --bg-surface-hover: #282e3b;
+      --bg-input: #1c2029;
+      --bg-glass: rgba(25, 29, 37, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
     }
 
     /* Dynamic Accent Skins */
     body.skin-cyan {
       --accent: #38bdf8;
-      --accent-inv: #001219;
-      --accent-glow: rgba(56, 189, 248, 0.24);
+      --accent-inv: #031520;
+      --accent-glow: rgba(56, 189, 248, 0.22);
     }
     body.skin-emerald {
       --accent: #10b981;
-      --accent-inv: #00180f;
-      --accent-glow: rgba(16, 185, 129, 0.24);
+      --accent-inv: #021a10;
+      --accent-glow: rgba(16, 185, 129, 0.22);
     }
     body.skin-crimson {
       --accent: #f43f5e;
       --accent-inv: #ffffff;
-      --accent-glow: rgba(244, 63, 94, 0.24);
+      --accent-glow: rgba(244, 63, 94, 0.22);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -65,9 +73,19 @@
       background-color: var(--bg-app); color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     button, input, textarea, select { font-family: inherit; }
+
+    .ico {
+      width: 16px; height: 16px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0; display: inline-block; vertical-align: middle;
+    }
+    .ico-sm { width: 14px; height: 14px; }
+    .ico-lg { width: 18px; height: 18px; }
 
     /* ================= INTRO VIDEO OVERLAY ================= */
     #introOverlay {
@@ -79,30 +97,30 @@
     #introOverlay.fade-out { opacity: 0; pointer-events: none; }
     #introVideo { width: 100%; height: 100%; object-fit: cover; background: #000000; }
     #introTapGate {
-      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.9);
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.92);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       gap: 16px; cursor: pointer; z-index: 5;
     }
     #introTapGate.show { display: flex; }
-    .tap-gate-label { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: #a1a1aa; font-weight: 600; }
+    .tap-gate-label { font-size: 0.78rem; letter-spacing: 2.2px; text-transform: uppercase; color: #a1a1aa; font-weight: 600; }
     #introSkipBtn {
       position: absolute; bottom: max(26px, env(safe-area-inset-bottom)); right: 20px;
-      background: rgba(20, 20, 24, 0.72); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff;
-      padding: 8px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; display: none; z-index: 10;
+      background: rgba(20, 20, 24, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16); color: #ffffff;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; display: none; align-items: center; gap: 6px; z-index: 10;
     }
     #introSkipBtn.show { display: inline-flex; }
 
     /* ================= APP SHELL ================= */
     .app-shell { display: flex; height: 100dvh; width: 100%; position: relative; overflow: hidden; background: var(--bg-app); }
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(4px);
-      z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(6px);
+      z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    /* ================= LEFT-TO-RIGHT SWIPE SIDEBAR ================= */
+    /* ================= SIDEBAR ================= */
     .sidebar {
       position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
       background: var(--bg-sidebar); border-right: 1px solid var(--border);
@@ -118,81 +136,89 @@
     }
 
     .sidebar-header {
-      padding: 16px 16px 12px; display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 14px 14px 16px; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border);
     }
-    .brand-lockup { display: flex; align-items: center; gap: 10px; }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; }
     .brand-name-wrap { display: flex; flex-direction: column; }
-    .brand-name { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.3px; color: var(--text-main); line-height: 1.1; }
-    .brand-sub { font-size: 0.66rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-dim); font-weight: 700; margin-top: 2px; }
+    .brand-name { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.2px; color: var(--text-main); line-height: 1.15; }
+    .brand-sub { font-size: 0.64rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-top: 2px; }
 
-    .sidebar-action-wrap { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-action-wrap { padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 8px; }
     .new-project-btn {
-      width: 100%; padding: 11px 14px; border-radius: 12px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); color: var(--text-main); font-size: 0.88rem; font-weight: 600;
+      width: 100%; padding: 10px 13px; border-radius: 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); color: var(--text-main); font-size: 0.86rem; font-weight: 500;
       display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .new-project-btn:active { background: var(--bg-surface-2); }
+    .new-project-btn:hover, .new-project-btn:active { background: var(--bg-surface-2); border-color: rgba(255,255,255,0.22); }
+    .new-project-left { display: flex; align-items: center; gap: 8px; }
 
     .sidebar-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .side-tool-btn {
-      padding: 9px 10px; border-radius: 10px; background: var(--bg-surface); border: 1px solid var(--border);
-      color: var(--text-muted); font-size: 0.78rem; font-weight: 600;
-      display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+      padding: 9px 10px; border-radius: 11px; background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.8rem; font-weight: 500;
+      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .side-tool-btn:hover, .side-tool-btn:active { color: var(--text-main); border-color: var(--accent); }
+    .side-tool-btn:hover, .side-tool-btn:active { background: var(--bg-surface); color: var(--text-main); border-color: var(--border-strong); }
 
     .sidebar-section-label {
-      padding: 10px 16px 6px; font-size: 0.68rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-dim);
+      padding: 12px 16px 6px; font-size: 0.68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-dim);
     }
-    .projects-list { flex: 1; overflow-y: auto; padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .projects-list { flex: 1; overflow-y: auto; padding: 2px 10px 12px; display: flex; flex-direction: column; gap: 2px; }
     .project-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-radius: 11px; cursor: pointer; gap: 8px;
-      border: 1px solid transparent; transition: background 0.14s;
+      padding: 9px 12px; border-radius: 10px; cursor: pointer; gap: 8px;
+      border: 1px solid transparent; transition: background 0.14s, border-color 0.14s;
     }
     .project-item:hover { background: var(--bg-surface); }
-    .project-item.active { background: var(--bg-surface-2); border-color: var(--border-strong); }
-    .project-title { font-size: 0.87rem; font-weight: 500; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .pin-indicator { font-size: 0.72rem; color: var(--text-muted); flex-shrink: 0; }
+    .project-item.active { background: var(--bg-surface-2); border-color: var(--border); }
+    .project-title { font-size: 0.86rem; font-weight: 500; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .pin-indicator { color: var(--text-muted); flex-shrink: 0; display: flex; align-items: center; }
 
-    .sidebar-footer { border-top: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; background: rgba(0, 0, 0, 0.25); }
+    .sidebar-footer { border-top: 1px solid var(--border); padding: 10px 12px; background: rgba(0, 0, 0, 0.2); }
     .account-card {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 11px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border); cursor: pointer;
+      padding: 8px 10px; border-radius: 12px; background: transparent; border: 1px solid transparent; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .account-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .account-card:hover, .account-card:active { background: var(--bg-surface); border-color: var(--border); }
+    .account-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .account-avatar {
-      width: 30px; height: 30px; border-radius: 50%; background: var(--bg-surface-2); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; overflow: hidden; flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 50%; background: var(--bg-surface-2); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 600; overflow: hidden; flex-shrink: 0;
     }
     .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .account-meta { min-width: 0; }
-    .account-name { font-size: 0.82rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .account-status { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .account-name { font-size: 0.84rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .account-status { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+    .status-dot.connected { background: var(--emerald); }
 
     /* ================= MAIN CHAT FACE ================= */
     .main-area { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; position: relative; }
     .topbar {
-      height: 58px; padding: 0 14px; padding-top: env(safe-area-inset-top);
+      height: 56px; padding: 0 12px; padding-top: env(safe-area-inset-top);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: var(--bg-app); z-index: 20;
+      border-bottom: 1px solid var(--border); background: var(--bg-app); z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .two-line-btn {
       width: 38px; height: 38px; border-radius: 10px; background: transparent; border: none;
       display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-      gap: 6px; padding: 0 8px; cursor: pointer;
+      gap: 5px; padding: 0 9px; cursor: pointer; transition: background 0.15s;
     }
-    .two-line-btn span { display: block; height: 2px; background: var(--text-main); border-radius: 2px; }
-    .two-line-btn span:first-child { width: 20px; }
-    .two-line-btn span:last-child { width: 14px; }
+    .two-line-btn:hover, .two-line-btn:active { background: var(--bg-surface); }
+    .two-line-btn span { display: block; height: 1.8px; background: var(--text-main); border-radius: 2px; }
+    .two-line-btn span:first-child { width: 19px; }
+    .two-line-btn span:last-child { width: 13px; }
 
     .topbar-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .topbar-brand { font-size: 1rem; font-weight: 700; letter-spacing: 0.2px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+    .topbar-brand { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.15px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
     .net-pill {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 500;
       padding: 3px 8px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-muted);
     }
     .net-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
@@ -201,79 +227,93 @@
     .topbar-right { display: flex; align-items: center; gap: 4px; position: relative; }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent; color: var(--text-muted);
-      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; transition: background 0.15s, color 0.15s;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
     .icon-btn:hover, .icon-btn:active { background: var(--bg-surface); color: var(--text-main); }
 
+    /* Sleek ChatGPT / Claude / Gemini Style Popover Menu */
     .dropdown-menu {
-      position: absolute; top: 44px; right: 0; width: 224px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); border-radius: 14px; padding: 6px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.78); display: none; flex-direction: column; gap: 2px; z-index: 60;
+      position: absolute; top: 44px; right: 0; width: 212px;
+      background: var(--bg-glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong); border-radius: 15px; padding: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255,255,255,0.03) inset;
+      display: none; flex-direction: column; gap: 2px; z-index: 60;
+      transform-origin: top right; animation: menuPop 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .dropdown-menu.open { display: flex; }
     .menu-item {
       width: 100%; background: transparent; border: none; color: var(--text-main);
-      padding: 10px 12px; border-radius: 9px; font-size: 0.86rem; font-weight: 500;
-      display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+      padding: 10px 11px; border-radius: 10px; font-size: 0.85rem; font-weight: 500;
+      display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left;
+      transition: background 0.12s;
     }
-    .menu-item:hover, .menu-item:active { background: var(--bg-surface-2); }
+    .menu-item .ico { color: var(--text-muted); width: 16px; height: 16px; }
+    .menu-item:hover, .menu-item:active { background: rgba(255, 255, 255, 0.08); }
+    .menu-item:hover .ico { color: var(--text-main); }
     .menu-item.danger { color: #f87171; }
+    .menu-item.danger .ico { color: #f87171; }
+    .menu-item.danger:hover, .menu-item.danger:active { background: var(--danger-soft); }
     .menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
 
     .chat-feed { flex: 1; overflow-y: auto; padding: 20px 16px 24px; display: flex; flex-direction: column; }
-    .chat-inner { width: 100%; max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+    .chat-inner { width: 100%; max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; flex: 1; }
 
     .welcome-stage {
-      margin: auto; text-align: center; padding: 24px 16px 40px; max-width: 440px;
-      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      margin: auto; text-align: center; padding: 24px 16px 40px; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
       user-select: none; -webkit-user-select: none;
     }
     .welcome-logo-box {
-      width: 82px; height: 82px; display: flex; align-items: center; justify-content: center;
+      width: 78px; height: 78px; display: flex; align-items: center; justify-content: center;
       border-radius: 50%; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
     }
     .welcome-logo-box.pressing { transform: scale(0.92); box-shadow: 0 0 28px var(--accent-glow); }
-    .welcome-title { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; color: #ffffff; }
-    .welcome-sub { font-size: 0.98rem; color: #8b8b96; line-height: 1.45; max-width: 320px; }
+    .welcome-title { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.6px; line-height: 1.2; color: #ffffff; }
+    .welcome-sub { font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; max-width: 300px; }
 
     .msg-user-wrap { display: flex; justify-content: flex-end; }
     .msg-user {
       max-width: 84%; background: var(--bg-surface-2); border: 1px solid var(--border);
       color: var(--text-main); padding: 11px 16px; border-radius: 20px 20px 5px 20px;
-      font-size: 0.94rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      font-size: 0.94rem; line-height: 1.52; white-space: pre-wrap; word-break: break-word;
     }
     .msg-ai-wrap { display: flex; align-items: flex-start; gap: 12px; }
-    .ai-badge-icon { width: 28px; height: 28px; flex-shrink: 0; margin-top: 2px; }
-    .msg-ai { flex: 1; min-width: 0; font-size: 0.94rem; line-height: 1.62; color: #e9e9ef; white-space: pre-wrap; word-break: break-word; }
-    .msg-ai code { background: var(--bg-surface-2); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84em; }
+    .ai-badge-icon { width: 26px; height: 26px; flex-shrink: 0; margin-top: 2px; }
+    .msg-ai { flex: 1; min-width: 0; font-size: 0.94rem; line-height: 1.65; color: #ececf1; white-space: pre-wrap; word-break: break-word; }
+    .msg-ai code { background: var(--bg-surface-2); border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84em; }
 
-    .typing-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.86rem; }
-    .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.18); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .typing-row { display: inline-flex; align-items: center; gap: 9px; color: var(--text-muted); font-size: 0.86rem; }
+    .spinner { width: 14px; height: 14px; border: 1.8px solid rgba(255,255,255,0.16); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .composer-outer { padding: 8px 14px max(14px, env(safe-area-inset-bottom)); background: var(--bg-app); }
     .composer-pill {
       max-width: 740px; margin: 0 auto; background: var(--bg-input); border: 1px solid var(--border-strong);
-      border-radius: 26px; padding: 8px 10px 8px 18px; display: flex; align-items: flex-end; gap: 10px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 26px; padding: 7px 8px 7px 18px; display: flex; align-items: flex-end; gap: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); transition: border-color 0.18s, box-shadow 0.18s;
     }
-    .composer-pill:focus-within { border-color: var(--accent); }
+    .composer-pill:focus-within { border-color: rgba(255, 255, 255, 0.28); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent-glow); }
     .composer-input {
       flex: 1; background: transparent; border: none; color: var(--text-main);
-      font-size: 0.96rem; line-height: 1.45; min-height: 26px; max-height: 130px;
-      resize: none; outline: none; padding: 4px 0;
+      font-size: 0.95rem; line-height: 1.45; min-height: 26px; max-height: 130px;
+      resize: none; outline: none; padding: 5px 0;
     }
     .composer-input::placeholder { color: var(--text-dim); }
     .send-circle {
       width: 36px; height: 36px; border-radius: 50%; border: none;
       background: var(--accent); color: var(--accent-inv);
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0; font-size: 1.05rem; font-weight: 800; transition: opacity 0.15s, transform 0.1s;
+      cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.1s;
     }
     .send-circle:disabled { opacity: 0.35; cursor: not-allowed; }
     .send-circle:active:not(:disabled) { transform: scale(0.92); }
 
-    /* ================= FULLSCREEN OVERLAYS & MODALS ================= */
+    /* ================= FULLSCREEN OVERLAYS & SETTINGS ================= */
     .full-screen-layer {
       position: fixed; inset: 0; background: var(--bg-app); z-index: 120;
       display: none; flex-direction: column;
@@ -284,70 +324,95 @@
     .layer-header {
       height: 56px; padding: 0 16px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--bg-sidebar); flex-shrink: 0;
+      background: var(--bg-app); flex-shrink: 0;
     }
-    .layer-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .layer-body { flex: 1; overflow-y: auto; padding: 16px; max-width: 820px; width: 100%; margin: 0 auto; }
+    .layer-title { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.15px; display: flex; align-items: center; gap: 9px; color: var(--text-main); }
+    .layer-title .ico { color: var(--text-muted); }
+    .layer-body { flex: 1; overflow-y: auto; padding: 16px; max-width: 780px; width: 100%; margin: 0 auto; }
 
     .vault-tabs {
-      display: flex; gap: 6px; padding: 10px 14px; background: var(--bg-sidebar);
+      display: flex; gap: 6px; padding: 10px 14px; background: var(--bg-app);
       border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
     }
     .vault-tab {
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted); font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .vault-tab.active { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+    .vault-tab.active { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); font-weight: 600; }
 
-    .panel-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .panel-heading { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-dim); margin-bottom: 12px; }
+    .panel-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .panel-heading {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.9px;
+      color: var(--text-dim); margin-bottom: 12px; display: flex; align-items: center; gap: 7px;
+    }
+    .panel-heading .ico { width: 14px; height: 14px; color: var(--text-dim); }
 
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:first-of-type { padding-top: 2px; }
     .toggle-row:last-child { border-bottom: none; padding-bottom: 2px; }
-    .toggle-info h4 { font-size: 0.88rem; font-weight: 600; color: var(--text-main); }
-    .toggle-info p { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+    .toggle-info { min-width: 0; flex: 1; }
+    .toggle-info h4 { font-size: 0.88rem; font-weight: 500; color: var(--text-main); letter-spacing: -0.1px; }
+    .toggle-info p { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
 
-    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    /* Refined iOS / Claude Style Pill Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #2b2b33; border-radius: 999px; transition: 0.22s; }
-    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #ffffff; border-radius: 50%; transition: 0.22s; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #27272e; border-radius: 999px; transition: background 0.2s ease; }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #ffffff; border-radius: 50%; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
     .switch input:checked + .slider { background: #10b981; }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; margin-bottom: 6px; }
     .skin-chip {
-      padding: 9px 6px; border-radius: 11px; border: 1px solid var(--border-strong);
-      background: #09090c; color: var(--text-main); font-size: 0.74rem; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-app); color: var(--text-muted); font-size: 0.74rem; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
     }
-    .skin-chip.active { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
-    .skin-dot { width: 16px; height: 16px; border-radius: 50%; }
+    .skin-chip.active { border-color: var(--accent); color: var(--text-main); box-shadow: 0 0 0 1px var(--accent-glow); }
+    .skin-dot { width: 14px; height: 14px; border-radius: 50%; }
 
-    .field-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; margin-top: 10px; }
+    .field-label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; margin-top: 12px; }
     .field-label:first-child { margin-top: 0; }
 
     .text-input, .code-textarea, .select-input {
-      width: 100%; background: #08080a; border: 1px solid var(--border-strong);
-      color: var(--text-main); padding: 10px 12px; border-radius: 11px; font-size: 0.88rem; outline: none;
+      width: 100%; background: var(--bg-app); border: 1px solid var(--border-strong);
+      color: var(--text-main); padding: 10px 12px; border-radius: 11px; font-size: 0.87rem; outline: none;
+      transition: border-color 0.15s;
     }
     .text-input:focus, .code-textarea:focus, .select-input:focus { border-color: var(--accent); }
-    .code-textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; min-height: 190px; resize: vertical; }
+    .code-textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; min-height: 180px; resize: vertical; }
 
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn {
-      padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border-strong);
-      background: var(--bg-surface-2); color: var(--text-main); font-size: 0.84rem; font-weight: 600;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2); color: var(--text-main); font-size: 0.82rem; font-weight: 500;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
     }
-    .btn.primary { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
-    .btn.emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-    .btn.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
-    .btn.sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn:hover, .btn:active { background: var(--bg-surface-hover); }
+    .btn.primary { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); font-weight: 600; }
+    .btn.primary:hover { opacity: 0.92; background: var(--accent); }
+    .btn.emerald { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.36); }
+    .btn.danger { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.28); }
+    .btn.sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 8px; }
 
-    .report-box { border-radius: 12px; padding: 12px 14px; font-size: 0.84rem; line-height: 1.5; margin-top: 12px; display: none; }
-    .report-box.ok { display: block; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #a7f3d0; }
-    .report-box.err { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
-    .report-line { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; margin-top: 6px; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 7px; }
+    .report-box { border-radius: 12px; padding: 12px 14px; font-size: 0.83rem; line-height: 1.5; margin-top: 12px; display: none; }
+    .report-box.ok { display: block; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.32); color: #a7f3d0; }
+    .report-box.err { display: block; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
+    .report-line { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; margin-top: 6px; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 7px; }
 
     .preview-frame-wrap { margin-top: 12px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: #ffffff; display: none; }
     .preview-frame-wrap.show { display: block; }
@@ -355,11 +420,11 @@
     iframe.test-iframe { width: 100%; height: 350px; border: none; background: #ffffff; }
 
     .miniapp-card {
-      background: var(--bg-surface-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--bg-app); border: 1px solid var(--border);
+      border-radius: 13px; padding: 13px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
     }
     .miniapp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--accent); font-weight: 700; }
+    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background: var(--bg-surface-2); border: 1px solid var(--border); color: var(--accent); font-weight: 600; }
 
     #miniAppRunner { position: fixed; inset: 0; z-index: 300; background: #000000; display: none; flex-direction: column; }
     #miniAppRunner.open { display: flex; }
@@ -390,32 +455,38 @@
     /* ================= SECRET QUICK-LAUNCHER DOCK ================= */
     .quick-dock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .quick-dock-tile {
-      background: var(--bg-surface-2); border: 1px solid var(--border-strong);
-      border-radius: 14px; padding: 13px 10px; color: var(--text-main);
-      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: center;
-      display: flex; flex-direction: column; gap: 4px; align-items: center;
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 13px 10px; color: var(--text-main);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; gap: 5px; align-items: center;
+      transition: background 0.14s, border-color 0.14s;
     }
-    .quick-dock-tile small { font-size: 0.7rem; color: var(--text-muted); font-family: ui-monospace, monospace; }
+    .quick-dock-tile:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+    .quick-dock-tile small { font-size: 0.7rem; color: var(--text-muted); font-family: ui-monospace, monospace; font-weight: 400; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(5px);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px);
       z-index: 400; display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 396px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); border-radius: 18px; padding: 18px;
+      border: 1px solid var(--border-strong); border-radius: 18px; padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
-    .modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
-    .modal-desc { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
+    .modal-title { font-size: 0.98rem; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .modal-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
 
     .audio-picker-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .audio-tag { font-size: 0.74rem; color: #6ee7b7; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 9px; border-radius: 8px; }
+    .audio-tag {
+      font-size: 0.72rem; color: #6ee7b7; background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28); padding: 4px 9px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
 
     .task-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 11px; background: var(--bg-surface-2);
+      padding: 11px 12px; border-radius: 12px; background: var(--bg-surface);
       border: 1px solid var(--border); margin-bottom: 8px;
     }
     .task-item.done span { text-decoration: line-through; color: var(--text-dim); }
@@ -423,10 +494,11 @@
     #toast {
       position: fixed; top: max(66px, calc(env(safe-area-inset-top) + 56px)); left: 50%;
       transform: translateX(-50%) translateY(-14px);
-      background: #1c1c22; color: #ffffff; border: 1px solid var(--border-strong);
-      padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: var(--bg-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: var(--text-main); border: 1px solid var(--border-strong);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.81rem; font-weight: 500;
       opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 9900;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65); white-space: nowrap;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -443,7 +515,10 @@
       </svg>
       <div class="tap-gate-label">Tap to Enter Onyx</div>
     </div>
-    <button id="introSkipBtn" onclick="finishIntro()">Skip ➔</button>
+    <button id="introSkipBtn" onclick="finishIntro()">
+      <span>Skip</span>
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
   </div>
 
   <!-- ================= MAIN APP SHELL ================= -->
@@ -454,27 +529,38 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="brand-lockup">
-          <svg width="32" height="32" viewBox="0 0 512 512">
+          <svg width="30" height="30" viewBox="0 0 512 512">
             <rect width="512" height="512" rx="110" fill="#000000" stroke="#2c2c34" stroke-width="18"/>
             <circle cx="256" cy="256" r="148" fill="#ffffff"/>
             <path d="M197 224 C196 220, 200 218, 205 221 L226 234 C236 231, 276 231, 286 234 L307 221 C312 218, 316 220, 315 224 L308 248 C314 261, 315 282, 307 299 C318 310, 323 334, 319 359 C318 364, 313 367, 309 364 C306 376, 301 384, 296 388 L296 410 L216 410 L216 388 C211 384, 206 376, 203 364 C199 367, 194 364, 193 359 C189 334, 194 310, 205 299 C197 282, 198 261, 204 248 Z" fill="#000000"/>
           </svg>
           <div class="brand-name-wrap">
             <span class="brand-name">Onyx</span>
-            <span class="brand-sub">by KAIRO • v2.0</span>
+            <span class="brand-sub">by KAIRO</span>
           </div>
         </div>
-        <button class="icon-btn" onclick="closeSidebar()" title="Close">✕</button>
+        <button class="icon-btn" onclick="closeSidebar()" title="Close" aria-label="Close sidebar">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
       <div class="sidebar-action-wrap">
         <button class="new-project-btn" onclick="createNewProject()">
-          <span>+ New Project</span>
-          <span style="opacity:0.65;">✎</span>
+          <span class="new-project-left">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>New Project</span>
+          </span>
+          <svg class="ico ico-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
         <div class="sidebar-tools-row">
-          <button class="side-tool-btn" onclick="openScheduleLayer()">📅 Study Plan</button>
-          <button class="side-tool-btn" onclick="openSettingsLayer()">⚙️ Settings</button>
+          <button class="side-tool-btn" onclick="openScheduleLayer()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span>Study Plan</span>
+          </button>
+          <button class="side-tool-btn" onclick="openSettingsLayer()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
         </div>
       </div>
 
@@ -487,10 +573,10 @@
             <div class="account-avatar" id="accountAvatar">G</div>
             <div class="account-meta">
               <div class="account-name" id="accountName">Sign in with Google</div>
-              <div class="account-status" id="accountStatus">Local Mode • Tap to Sync</div>
+              <div class="account-status" id="accountStatus"><span class="status-dot"></span><span>Local Mode • Tap to Sync</span></div>
             </div>
           </div>
-          <span style="color:var(--text-dim);font-size:0.85rem;">›</span>
+          <svg class="ico ico-sm" style="color:var(--text-dim);" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
         </div>
       </div>
     </aside>
@@ -513,15 +599,32 @@
         </div>
 
         <div class="topbar-right">
-          <button class="icon-btn" id="threeDotBtn" onclick="toggleThreeDotMenu(event)" title="Options">⋮</button>
+          <button class="icon-btn" id="threeDotBtn" onclick="toggleThreeDotMenu(event)" title="Options" aria-label="More options">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </button>
 
           <div class="dropdown-menu" id="threeDotMenu">
-            <button class="menu-item" onclick="openShareZipModal()">📦 Share as ZIP</button>
-            <button class="menu-item" id="pinMenuBtn" onclick="togglePinCurrent()">📌 Pin Project</button>
-            <button class="menu-item" onclick="openRenameModal()">✏️ Rename</button>
-            <button class="menu-item" onclick="clearCurrentChat()">🧹 Clear Chat</button>
+            <button class="menu-item" onclick="openShareZipModal()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Share as ZIP</span>
+            </button>
+            <button class="menu-item" id="pinMenuBtn" onclick="togglePinCurrent()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              <span id="pinMenuLabel">Pin Project</span>
+            </button>
+            <button class="menu-item" onclick="openRenameModal()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              <span>Rename</span>
+            </button>
+            <button class="menu-item" onclick="clearCurrentChat()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Clear Chat</span>
+            </button>
             <div class="menu-sep"></div>
-            <button class="menu-item danger" onclick="deleteCurrentProject()">🗑️ Delete</button>
+            <button class="menu-item danger" onclick="deleteCurrentProject()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>Delete</span>
+            </button>
           </div>
         </div>
       </header>
@@ -533,54 +636,79 @@
       <div class="composer-outer">
         <div class="composer-pill">
           <textarea id="chatInput" class="composer-input" rows="1" placeholder="Message Onyx..."></textarea>
-          <button class="send-circle" id="sendBtn" onclick="handleUserSubmit()">↑</button>
+          <button class="send-circle" id="sendBtn" onclick="handleUserSubmit()" aria-label="Send message">
+            <svg class="ico" style="stroke-width:2.2;" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          </button>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- ================= SETTINGS LAYER (ALL v1 + v2 ON/OFF SWITCHES) ================= -->
+  <!-- ================= SETTINGS LAYER ================= -->
   <div class="full-screen-layer" id="settingsLayer">
     <div class="layer-header">
-      <div class="layer-title">⚙️ Onyx v2.0 Settings</div>
+      <div class="layer-title">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </div>
       <button class="btn sm primary" onclick="closeSettingsLayer()">Done</button>
     </div>
     <div class="layer-body">
       <div class="panel-card">
-        <div class="panel-heading">🎬 Intro & Startup</div>
+        <div class="panel-heading">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+          <span>Intro & Startup</span>
+        </div>
         <div class="toggle-row">
           <div class="toggle-info"><h4>Play Intro Video on Launch</h4><p>Plays your 10-second intro.mp4 when Onyx starts</p></div>
           <label class="switch"><input type="checkbox" data-setting="playIntro" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Show Intro Skip Button</h4><p>Displays a Skip button during intro playback (OFF by default)</p></div>
+          <div class="toggle-info"><h4>Show Intro Skip Button</h4><p>Displays a Skip button during intro playback</p></div>
           <label class="switch"><input type="checkbox" data-setting="showIntroSkip" /><span class="slider"></span></label>
         </div>
         <div style="padding-top:10px;">
           <div class="audio-picker-row">
             <input type="file" id="localIntroInput" accept="video/mp4,video/*" style="display:none" onchange="pickLocalIntro(event)" />
-            <button class="btn sm" onclick="document.getElementById('localIntroInput').click()">🎞️ Pick intro.mp4 from Phone</button>
-            <button class="btn sm" onclick="replayIntroNow()">▶ Test Intro</button>
+            <button class="btn sm" onclick="document.getElementById('localIntroInput').click()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Choose intro.mp4</span>
+            </button>
+            <button class="btn sm" onclick="replayIntroNow()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>Preview</span>
+            </button>
             <button class="btn sm danger" onclick="clearLocalIntro()">Reset</button>
           </div>
         </div>
       </div>
 
       <div class="panel-card">
-        <div class="panel-heading">🎙️ Spoken Voice Greetings (Audio Only)</div>
+        <div class="panel-heading">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Voice Greetings</span>
+        </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Master Voice Switch</h4><p>Silent during normal chats — speaks ONLY for the 3 events below</p></div>
+          <div class="toggle-info"><h4>Master Voice Switch</h4><p>Silent during normal chats — speaks only for key system events</p></div>
           <label class="switch"><input type="checkbox" data-setting="voiceMaster" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
           <div class="toggle-info">
             <h4>New Account Welcome Voice</h4>
-            <p>Plays on first Google login (custom JARVIS MP3 or built-in voice)</p>
+            <p>Plays on first Google login (custom MP3 or built-in voice)</p>
             <div class="audio-picker-row">
               <input type="file" id="welcomeAudioInput" accept="audio/*" style="display:none" onchange="pickSystemAudio('welcome', event)" />
-              <button class="btn sm" onclick="document.getElementById('welcomeAudioInput').click()">🎵 Pick JARVIS MP3</button>
-              <button class="btn sm" onclick="playSystemGreeting('welcome', true)">▶ Test</button>
-              <button class="btn sm danger" onclick="clearSystemAudio('welcome')">✕</button>
+              <button class="btn sm" onclick="document.getElementById('welcomeAudioInput').click()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Upload Audio</span>
+              </button>
+              <button class="btn sm" onclick="playSystemGreeting('welcome', true)">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Test</span>
+              </button>
+              <button class="btn sm danger" onclick="clearSystemAudio('welcome')" aria-label="Reset welcome audio">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
               <span class="audio-tag" id="welcomeAudioBadge" style="display:none;"></span>
             </div>
           </div>
@@ -592,91 +720,111 @@
             <p>Plays when entering your secret vault code</p>
             <div class="audio-picker-row">
               <input type="file" id="vaultAudioInput" accept="audio/*" style="display:none" onchange="pickSystemAudio('vault', event)" />
-              <button class="btn sm" onclick="document.getElementById('vaultAudioInput').click()">🎵 Pick JARVIS MP3</button>
-              <button class="btn sm" onclick="playSystemGreeting('vault', true)">▶ Test</button>
-              <button class="btn sm danger" onclick="clearSystemAudio('vault')">✕</button>
+              <button class="btn sm" onclick="document.getElementById('vaultAudioInput').click()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Upload Audio</span>
+              </button>
+              <button class="btn sm" onclick="playSystemGreeting('vault', true)">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Test</span>
+              </button>
+              <button class="btn sm danger" onclick="clearSystemAudio('vault')" aria-label="Reset vault audio">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
               <span class="audio-tag" id="vaultAudioBadge" style="display:none;"></span>
             </div>
           </div>
           <label class="switch"><input type="checkbox" data-setting="voiceVault" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Mini-App Launch Voice</h4><p>Plays mini-app's JARVIS MP3 or speaks "Welcome to [App Name], Sir."</p></div>
+          <div class="toggle-info"><h4>Mini-App Launch Voice</h4><p>Plays mini-app audio or speaks "Welcome to [App Name], Sir."</p></div>
           <label class="switch"><input type="checkbox" data-setting="voiceMiniApp" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Sci-Fi HUD Chime</h4><p>Crisp Stark-style chime right before voice greetings</p></div>
+          <div class="toggle-info"><h4>HUD Chime</h4><p>Subtle chime right before voice greetings</p></div>
           <label class="switch"><input type="checkbox" data-setting="sciFiChime" /><span class="slider"></span></label>
         </div>
       </div>
 
       <div class="panel-card">
-        <div class="panel-heading">🥷 Mini-Apps, Stealth & Panic Disguise</div>
+        <div class="panel-heading">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Stealth & Mini-Apps</span>
+        </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Double-Tap Exit for Mini-Apps</h4><p>Double-tap top-right corner to close mini-app (Phone Back button always works)</p></div>
+          <div class="toggle-info"><h4>Double-Tap Exit for Mini-Apps</h4><p>Double-tap top-right corner to close mini-app</p></div>
           <label class="switch"><input type="checkbox" data-setting="doubleTapExit" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Auto-Wipe Secret Codes</h4><p>Leaves zero trace of vault, panic, or mini-app codes in chat history</p></div>
+          <div class="toggle-info"><h4>Auto-Wipe Secret Codes</h4><p>Leaves zero trace of vault, panic, or mini-app codes in chat</p></div>
           <label class="switch"><input type="checkbox" data-setting="autoWipeCodes" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Long-Press Owl Quick-Launcher</h4><p>Hold the welcome Owl logo for 1.5s to open a secret mini-app launcher wheel</p></div>
+          <div class="toggle-info"><h4>Long-Press Owl Quick-Launcher</h4><p>Hold the welcome emblem for 1.5s to open the mini-app dock</p></div>
           <label class="switch"><input type="checkbox" data-setting="owlQuickDock" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Decoy Calculator Panic Mode</h4><p>Type your Panic Code (default: 999) to instantly disguise Onyx as a real calculator</p></div>
+          <div class="toggle-info"><h4>Decoy Calculator Panic Mode</h4><p>Type your Panic Code (default: 999) to disguise Onyx as a calculator</p></div>
           <label class="switch"><input type="checkbox" data-setting="panicMode" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Shake Phone for Instant Panic Mode</h4><p>Shake device vigorously to trigger Calculator Disguise immediately</p></div>
+          <div class="toggle-info"><h4>Shake Phone for Panic Mode</h4><p>Shake device firmly to trigger Calculator Disguise immediately</p></div>
           <label class="switch"><input type="checkbox" data-setting="shakePanic" /><span class="slider"></span></label>
         </div>
       </div>
 
       <div class="panel-card">
-        <div class="panel-heading">🧠 AI, Error Checker & Cloud Sync</div>
+        <div class="panel-heading">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+          <span>AI & Cloud Sync</span>
+        </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Live Gemini AI (Online Mode)</h4><p>Answers normal chats when online; shows classic offline notice when disconnected</p></div>
+          <div class="toggle-info"><h4>Live Gemini AI</h4><p>Answers chats when online; pauses cleanly when offline</p></div>
           <label class="switch"><input type="checkbox" data-setting="liveGeminiAI" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>AI Deep Bug Scanner</h4><p>Adds AI bug analysis on top of the offline line-number error checker when online</p></div>
+          <div class="toggle-info"><h4>AI Deep Bug Scanner</h4><p>Adds AI bug analysis on top of the offline HTML checker</p></div>
           <label class="switch"><input type="checkbox" data-setting="aiBugScanner" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Firebase Cloud Auto-Sync</h4><p>Stores changes offline and syncs automatically to Firebase when online</p></div>
+          <div class="toggle-info"><h4>Firebase Cloud Auto-Sync</h4><p>Stores changes offline and syncs to Firebase automatically</p></div>
           <label class="switch"><input type="checkbox" data-setting="firebaseSync" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Connected Shared Memory Bridge</h4><p>Links every mini-app and Onyx AI to one shared memory vault</p></div>
+          <div class="toggle-info"><h4>Shared Memory Bridge</h4><p>Connects mini-apps and Onyx AI to one shared memory vault</p></div>
           <label class="switch"><input type="checkbox" data-setting="sharedMemory" /><span class="slider"></span></label>
         </div>
 
-        <label class="field-label">🔑 Google AI Studio API Key (Saved on Phone)</label>
+        <label class="field-label">Google AI Studio API Key (Saved on Device)</label>
         <input type="password" id="geminiKeyInput" class="text-input" placeholder="Paste AIza... key here" />
 
-        <label class="field-label">⚡ Gemini Model</label>
+        <label class="field-label">Gemini Model</label>
         <select id="geminiModelSelect" class="select-input">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast & Reliable)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra-Fast & Light)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fast & Light)</option>
           <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Coding)</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy Fallback)</option>
         </select>
-        <label class="field-label">🧪 Custom Model ID (Optional — overrides dropdown if filled)</label>
+        <label class="field-label">Custom Model ID (Optional — overrides dropdown)</label>
         <input type="text" id="geminiCustomModelInput" class="text-input" placeholder="Leave blank to use dropdown above" />
 
-        <label class="field-label">☁️ Firebase Web Config JSON (For Google Login & Cloud Sync)</label>
-        <textarea id="firebaseConfigInput" class="code-textarea" style="min-height:110px;" placeholder='Paste your Firebase config JSON object here, e.g. {"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        <label class="field-label">Firebase Web Config JSON</label>
+        <textarea id="firebaseConfigInput" class="code-textarea" style="min-height:110px;" placeholder='Paste your Firebase config JSON object here'></textarea>
         <div class="btn-row">
-          <button class="btn primary sm" onclick="saveAiAndFirebaseConfig()">💾 Save AI & Firebase Config</button>
-          <button class="btn sm" onclick="forceCloudSync()">🔄 Sync Now</button>
+          <button class="btn primary sm" onclick="saveAiAndFirebaseConfig()">Save Configuration</button>
+          <button class="btn sm" onclick="forceCloudSync()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Sync Now</span>
+          </button>
         </div>
       </div>
 
       <div class="panel-card">
-        <div class="panel-heading">✨ Chat, Accent Skins & Luxury Look</div>
-        <label class="field-label">🎨 Dynamic Accent Skin</label>
+        <div class="panel-heading">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
+          <span>Appearance & Interaction</span>
+        </div>
+        <label class="field-label">Accent Theme</label>
         <div class="skin-grid">
           <button class="skin-chip" data-skin="white" onclick="setAccentSkin('white')"><span class="skin-dot" style="background:#ffffff;"></span><span>Stealth</span></button>
           <button class="skin-chip" data-skin="cyan" onclick="setAccentSkin('cyan')"><span class="skin-dot" style="background:#38bdf8;"></span><span>Stark</span></button>
@@ -685,19 +833,19 @@
         </div>
 
         <div class="toggle-row" style="margin-top:8px;">
-          <div class="toggle-info"><h4>Owl-Moon Welcome Logo</h4><p>Shows your black owl & solid white moon logo before chatting</p></div>
+          <div class="toggle-info"><h4>Owl-Moon Welcome Emblem</h4><p>Displays the monochrome emblem on empty chats</p></div>
           <label class="switch"><input type="checkbox" data-setting="showWelcomeLogo" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Pure AMOLED Jet-Black Theme</h4><p>ON = Pure Jet Black (#000000) • OFF = Soft Matte Charcoal</p></div>
+          <div class="toggle-info"><h4>Pure AMOLED Black</h4><p>ON for true #000000 black, OFF for soft matte charcoal</p></div>
           <label class="switch"><input type="checkbox" data-setting="amoledTheme" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Keep Keyboard Open After Send</h4><p>Keeps keyboard active for fast messaging</p></div>
+          <div class="toggle-info"><h4>Keep Keyboard Open After Send</h4><p>Keeps input focused for rapid messaging</p></div>
           <label class="switch"><input type="checkbox" data-setting="keepKeyboardOpen" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
-          <div class="toggle-info"><h4>Subtle UI Vibration / Haptics</h4><p>Light tactile feedback on drawer & secret unlocks</p></div>
+          <div class="toggle-info"><h4>Haptic Feedback</h4><p>Subtle tactile vibration on drawer and secret unlocks</p></div>
           <label class="switch"><input type="checkbox" data-setting="haptics" /><span class="slider"></span></label>
         </div>
       </div>
@@ -707,43 +855,49 @@
   <!-- ================= STUDY & SCHEDULE LAYER ================= -->
   <div class="full-screen-layer" id="scheduleLayer">
     <div class="layer-header">
-      <div class="layer-title">📅 Study & Schedule Planner</div>
+      <div class="layer-title">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+        <span>Study & Schedule</span>
+      </div>
       <button class="btn sm primary" onclick="closeScheduleLayer()">Done</button>
     </div>
     <div class="layer-body">
       <div class="panel-card">
-        <div class="panel-heading">Add Study Task / Schedule</div>
+        <div class="panel-heading">Add Study Task</div>
         <input type="text" id="taskTitleInput" class="text-input" placeholder="e.g., Statistics Chapter 4 Revision" />
         <div class="btn-row">
-          <input type="text" id="taskTimeInput" class="text-input" style="flex:1;" placeholder="Time / Note (e.g., 7:00 PM)" />
-          <button class="btn primary" onclick="addScheduleTask()">+ Add</button>
+          <input type="text" id="taskTimeInput" class="text-input" style="flex:1;" placeholder="Time or note (e.g., 7:00 PM)" />
+          <button class="btn primary" onclick="addScheduleTask()">Add</button>
         </div>
       </div>
       <div id="scheduleList"></div>
     </div>
   </div>
 
-  <!-- ================= SECRET COMMAND CENTER (1234 VAULT) ================= -->
+  <!-- ================= SECRET COMMAND CENTER (VAULT) ================= -->
   <div class="full-screen-layer" id="vaultLayer">
     <div class="layer-header">
-      <div class="layer-title">🔐 Onyx Secret Command Center</div>
-      <button class="btn sm" onclick="closeVaultLayer()">Exit Vault</button>
+      <div class="layer-title">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Command Center</span>
+      </div>
+      <button class="btn sm" onclick="closeVaultLayer()">Exit</button>
     </div>
 
     <div class="vault-tabs">
-      <button class="vault-tab active" data-vtab="add" onclick="switchVaultTab('add')">+ Add / AI Factory</button>
-      <button class="vault-tab" data-vtab="apps" onclick="switchVaultTab('apps')">📱 Installed Apps</button>
-      <button class="vault-tab" data-vtab="finder" onclick="switchVaultTab('finder')">🩺 Finder & Surgeon</button>
-      <button class="vault-tab" data-vtab="security" onclick="switchVaultTab('security')">🔐 Vault & Backup</button>
+      <button class="vault-tab active" data-vtab="add" onclick="switchVaultTab('add')">Add & AI Factory</button>
+      <button class="vault-tab" data-vtab="apps" onclick="switchVaultTab('apps')">Installed Apps</button>
+      <button class="vault-tab" data-vtab="finder" onclick="switchVaultTab('finder')">Finder & Surgeon</button>
+      <button class="vault-tab" data-vtab="security" onclick="switchVaultTab('security')">Vault & Backup</button>
     </div>
 
     <div class="layer-body">
       <div id="vtab_add">
         <div class="panel-card">
-          <div class="panel-heading">🏭 AI Mini-App Factory (Generate Ready-to-Install HTML)</div>
+          <div class="panel-heading">AI Mini-App Factory</div>
           <input type="text" id="aiFactoryPrompt" class="text-input" placeholder="Describe a mini-app (e.g. Dark exam countdown timer with shared memory)..." />
           <div class="btn-row">
-            <button class="btn primary sm" id="aiFactoryBtn" onclick="generateMiniAppWithAI()">✨ Generate Mini-App with AI</button>
+            <button class="btn primary sm" id="aiFactoryBtn" onclick="generateMiniAppWithAI()">Generate Mini-App</button>
           </div>
         </div>
 
@@ -751,123 +905,123 @@
           <div class="panel-heading" id="editorModeHeading">1. Paste, Load, or Edit HTML Mini-App</div>
           <input type="file" id="loadHtmlFileInput" accept=".html,.htm,text/html" style="display:none" onchange="loadHtmlFromFile(event)" />
           <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
-            <button class="btn sm" onclick="document.getElementById('loadHtmlFileInput').click()">📂 Load .html from Phone</button>
-            <button class="btn sm" onclick="pasteToAddBox()">📋 Paste</button>
+            <button class="btn sm" onclick="document.getElementById('loadHtmlFileInput').click()">Load .html</button>
+            <button class="btn sm" onclick="pasteToAddBox()">Paste</button>
             <button class="btn sm danger" onclick="resetAppEditor()">Clear</button>
           </div>
-          <textarea id="newAppHtml" class="code-textarea" placeholder="Paste your complete HTML mini-app code here (or generate one above)..."></textarea>
+          <textarea id="newAppHtml" class="code-textarea" placeholder="Paste your complete HTML mini-app code here..."></textarea>
           <div class="btn-row">
-            <button class="btn primary" id="analyzeBtn" onclick="analyzeAndPreviewHtml()">🩺 Analyze & Run Preview</button>
+            <button class="btn primary" id="analyzeBtn" onclick="analyzeAndPreviewHtml()">Analyze & Preview</button>
           </div>
           <div id="analyzerReport" class="report-box"></div>
           <div id="previewFrameWrap" class="preview-frame-wrap">
             <div class="preview-frame-bar">
-              <span>🌐 Live Interactive Preview (Runtime Error Trap Active)</span>
-              <button class="btn sm" onclick="refreshTestPreview()">🔄 Reload</button>
+              <span>Live Interactive Preview (Error Trap Active)</span>
+              <button class="btn sm" onclick="refreshTestPreview()">Reload</button>
             </div>
             <iframe id="testPreviewFrame" class="test-iframe" sandbox="allow-scripts allow-forms allow-modals" allow="microphone"></iframe>
           </div>
         </div>
 
         <div class="panel-card" id="confirmInstallCard">
-          <div class="panel-heading">2. Confirm, Assign Launch Code & JARVIS Audio</div>
+          <div class="panel-heading">2. Confirm & Assign Launch Code</div>
           <label class="field-label">Mini-App Name</label>
           <input type="text" id="newAppName" class="text-input" placeholder="e.g., Focus Mode" />
-          <label class="field-label">Custom Launch Code (Type this in Onyx Chat to Open)</label>
+          <label class="field-label">Custom Launch Code</label>
           <input type="text" id="newAppCode" class="text-input" placeholder="e.g., 777 or focus1" />
-          <label class="field-label">JARVIS Launch Audio (Optional — Pick from Phone Downloads)</label>
+          <label class="field-label">Launch Audio (Optional)</label>
           <div class="audio-picker-row">
             <input type="file" id="miniAppAudioInput" accept="audio/*" style="display:none" onchange="pickPendingMiniAppAudio(event)" />
-            <button class="btn sm" onclick="document.getElementById('miniAppAudioInput').click()">🎵 Pick JARVIS Audio from Phone</button>
-            <button class="btn sm" id="testPendingAudioBtn" style="display:none;" onclick="testPendingMiniAppAudio()">▶ Test</button>
-            <button class="btn sm danger" id="clearPendingAudioBtn" style="display:none;" onclick="clearPendingMiniAppAudio()">✕</button>
+            <button class="btn sm" onclick="document.getElementById('miniAppAudioInput').click()">Upload Audio</button>
+            <button class="btn sm" id="testPendingAudioBtn" style="display:none;" onclick="testPendingMiniAppAudio()">Test</button>
+            <button class="btn sm danger" id="clearPendingAudioBtn" style="display:none;" onclick="clearPendingMiniAppAudio()">Remove</button>
             <span class="audio-tag" id="pendingAudioName" style="display:none;"></span>
           </div>
           <p style="font-size:0.74rem;color:var(--text-muted);margin-top:6px;">
-            If no audio file is picked, Onyx automatically speaks "Welcome to [Mini-App Name], Sir."
+            If no audio file is picked, Onyx speaks "Welcome to [Mini-App Name], Sir."
           </p>
           <div class="btn-row" style="margin-top:14px;">
-            <button class="btn emerald" style="flex:1;" onclick="confirmInstallMiniApp()">✓ Confirm & Install Into Onyx</button>
+            <button class="btn emerald" style="flex:1;" onclick="confirmInstallMiniApp()">Confirm & Install</button>
           </div>
         </div>
       </div>
 
       <div id="vtab_apps" style="display:none;">
         <div class="panel-card">
-          <div class="panel-heading">Installed Mini-Apps Vault</div>
+          <div class="panel-heading">Installed Mini-Apps</div>
           <div id="installedAppsList"></div>
         </div>
       </div>
 
       <div id="vtab_finder" style="display:none;">
         <div class="panel-card">
-          <div class="panel-heading">🩺 X-Ray HTML Code Finder & Auto-Patch Surgeon</div>
-          <label class="field-label">Source HTML (Choose Installed App or Paste Below)</label>
+          <div class="panel-heading">Code Finder & Auto-Patch Surgeon</div>
+          <label class="field-label">Source HTML</label>
           <select id="finderAppSelect" class="select-input" onchange="loadFinderFromApp()">
             <option value="">-- Paste Custom HTML Below --</option>
           </select>
           <textarea id="finderHtmlBox" class="code-textarea" style="min-height:150px;margin-top:8px;" placeholder="Paste HTML here or select an installed mini-app above..."></textarea>
           <label class="field-label">Find Exact Code / Line Number</label>
-          <input type="text" id="finderQueryInput" class="text-input" placeholder="e.g., password changing, secret vault pin, timer" />
+          <input type="text" id="finderQueryInput" class="text-input" placeholder="e.g., password changing, vault pin, timer" />
           <div class="btn-row">
-            <button class="btn primary sm" onclick="runCodeFinder()">🔍 Find Exact Code & Line</button>
+            <button class="btn primary sm" onclick="runCodeFinder()">Find Code & Line</button>
           </div>
           <div id="finderResultBox" class="report-box" style="white-space:pre-wrap;"></div>
-          <label class="field-label" style="margin-top:16px;">✂️ Code Surgeon Auto-Patch (Describe Change or Paste New Snippet)</label>
-          <textarea id="surgeonPatchInput" class="code-textarea" style="min-height:80px;" placeholder="e.g., Change button color to cyan OR paste a new feature snippet to merge..."></textarea>
+          <label class="field-label" style="margin-top:16px;">Code Surgeon Auto-Patch</label>
+          <textarea id="surgeonPatchInput" class="code-textarea" style="min-height:80px;" placeholder="Describe a change or paste a new feature snippet to merge..."></textarea>
           <div class="btn-row">
-            <button class="btn emerald sm" id="surgeonPatchBtn" onclick="runCodeSurgeonPatch()">⚡ Auto-Patch HTML (AI)</button>
-            <button class="btn sm" id="applySurgeonToAppBtn" style="display:none;" onclick="saveSurgeonPatchToApp()">💾 Save Patch Back to Mini-App</button>
-            <button class="btn sm" id="sendSurgeonToPreviewBtn" style="display:none;" onclick="sendSurgeonToEditor()">🌐 Open in Preview</button>
+            <button class="btn emerald sm" id="surgeonPatchBtn" onclick="runCodeSurgeonPatch()">Auto-Patch HTML (AI)</button>
+            <button class="btn sm" id="applySurgeonToAppBtn" style="display:none;" onclick="saveSurgeonPatchToApp()">Save to Mini-App</button>
+            <button class="btn sm" id="sendSurgeonToPreviewBtn" style="display:none;" onclick="sendSurgeonToEditor()">Open in Preview</button>
           </div>
         </div>
       </div>
 
       <div id="vtab_security" style="display:none;">
         <div class="panel-card">
-          <div class="panel-heading">🔐 Change Secret Vault Passcode</div>
+          <div class="panel-heading">Change Vault Passcode</div>
           <label class="field-label">Current Passcode</label>
           <input type="password" id="curPassInput" class="text-input" placeholder="Default is 1234" />
           <label class="field-label">New Passcode</label>
-          <input type="password" id="newPassInput" class="text-input" placeholder="Enter new secret passcode" />
+          <input type="password" id="newPassInput" class="text-input" placeholder="Enter new passcode" />
           <label class="field-label">Confirm New Passcode</label>
           <input type="password" id="confirmPassInput" class="text-input" placeholder="Repeat new passcode" />
           <div class="btn-row">
-            <button class="btn primary" onclick="changeVaultPasscode()">🔐 Update Vault Passcode</button>
+            <button class="btn primary" onclick="changeVaultPasscode()">Update Passcode</button>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="panel-heading">🚨 Panic Disguise Code (Calculator Mode)</div>
+          <div class="panel-heading">Panic Disguise Code</div>
           <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
-            Typing this code in chat instantly disguises Onyx as a real calculator. To exit Calculator Disguise, <strong>hold the C button for 1.5 seconds</strong> (or enter your Vault Passcode and tap =).
+            Typing this code disguises Onyx as a calculator. To exit, <strong>hold C for 1.5 seconds</strong> or enter your Vault Passcode and tap =.
           </p>
           <div class="btn-row" style="margin-top:0;">
             <input type="text" id="panicCodeInput" class="text-input" style="flex:1;" placeholder="Default: 999" />
-            <button class="btn primary sm" onclick="savePanicCode()">Save Code</button>
-            <button class="btn sm" onclick="triggerPanicMode()">🧪 Test Panic</button>
+            <button class="btn primary sm" onclick="savePanicCode()">Save</button>
+            <button class="btn sm" onclick="triggerPanicMode()">Test</button>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="panel-heading">💾 1-Tap Full Vault Backup & Restore (.onyx File)</div>
+          <div class="panel-heading">Vault Backup & Restore</div>
           <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
-            Export all your projects, installed mini-apps, shared memory, study tasks, and settings into one portable <code>.onyx</code> backup file.
+            Export all projects, mini-apps, shared memory, study tasks, and settings into one portable <code>.onyx</code> file.
           </p>
           <input type="file" id="restoreOnyxInput" accept=".onyx,.json,application/json" style="display:none" onchange="importOnyxBackup(event)" />
           <div class="btn-row" style="margin-top:0;">
-            <button class="btn primary sm" onclick="exportOnyxBackup()">📤 Export .onyx Backup</button>
-            <button class="btn sm" onclick="document.getElementById('restoreOnyxInput').click()">📥 Restore .onyx Backup</button>
+            <button class="btn primary sm" onclick="exportOnyxBackup()">Export .onyx</button>
+            <button class="btn sm" onclick="document.getElementById('restoreOnyxInput').click()">Restore .onyx</button>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="panel-heading">🧠 Connected Shared Memory (Main App ↔ Mini-Apps)</div>
+          <div class="panel-heading">Connected Shared Memory</div>
           <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">
-            All installed mini-apps read/write this shared brain via <code>window.OnyxMemory.get(key)</code> and <code>window.OnyxMemory.set(key, val)</code>.
+            Mini-apps read and write this shared store via <code>window.OnyxMemory.get(key)</code> and <code>window.OnyxMemory.set(key, val)</code>.
           </p>
           <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
-            <input type="text" id="memKeyInput" class="text-input" style="flex:1;" placeholder="Memory Key (e.g., daily_goal)" />
+            <input type="text" id="memKeyInput" class="text-input" style="flex:1;" placeholder="Key (e.g., daily_goal)" />
             <input type="text" id="memValInput" class="text-input" style="flex:1;" placeholder="Value" />
             <button class="btn primary sm" onclick="addSharedMemoryItem()">Save</button>
           </div>
@@ -877,7 +1031,7 @@
     </div>
   </div>
 
-  <!-- ================= FULLSCREEN MINI-APP RUNNER (MIC ENABLED!) ================= -->
+  <!-- ================= FULLSCREEN MINI-APP RUNNER ================= -->
   <div id="miniAppRunner">
     <div id="doubleTapExitZone" title="Double-tap to exit"></div>
     <iframe id="miniAppFrame" sandbox="allow-scripts allow-forms allow-modals allow-downloads" allow="microphone; camera; clipboard-write; autoplay"></iframe>
@@ -913,8 +1067,8 @@
   <!-- ================= SECRET QUICK-LAUNCHER DOCK MODAL ================= -->
   <div class="modal-backdrop" id="quickDockModal" onclick="if(event.target===this)closeModal('quickDockModal')">
     <div class="modal-card">
-      <div class="modal-title">🦉 Onyx Quick Launcher</div>
-      <div class="modal-desc">Secret gesture unlocked. Tap any mini-app to launch immediately.</div>
+      <div class="modal-title">Onyx Quick Launcher</div>
+      <div class="modal-desc">Select a mini-app or utility to launch immediately.</div>
       <div class="quick-dock-grid" id="quickDockGrid"></div>
       <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
         <button class="btn sm" onclick="closeModal('quickDockModal')">Close</button>
@@ -925,13 +1079,16 @@
   <!-- ================= SHARE AS ZIP MODAL ================= -->
   <div class="modal-backdrop" id="shareZipModal">
     <div class="modal-card">
-      <div class="modal-title">📦 Share Conversation as ZIP</div>
-      <div class="modal-desc">Package this conversation into a clean <code>.zip</code> file. Add an optional PIN to password-protect the ZIP before sending!</div>
-      <label class="field-label">ZIP PIN / Password (Leave blank for unlocked ZIP)</label>
-      <input type="password" id="zipPinInput" class="text-input" placeholder="Optional PIN (e.g., 4321)" />
+      <div class="modal-title">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Share Conversation as ZIP</span>
+      </div>
+      <div class="modal-desc">Package this conversation into a clean <code>.zip</code> archive. Add an optional PIN to password-protect it.</div>
+      <label class="field-label">ZIP PIN / Password (Optional)</label>
+      <input type="password" id="zipPinInput" class="text-input" placeholder="Leave blank for unlocked ZIP" />
       <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
         <button class="btn" onclick="closeModal('shareZipModal')">Cancel</button>
-        <button class="btn primary" onclick="executeShareZip()">📦 Create & Share ZIP</button>
+        <button class="btn primary" onclick="executeShareZip()">Export ZIP</button>
       </div>
     </div>
   </div>
@@ -939,7 +1096,10 @@
   <!-- ================= RENAME MODAL ================= -->
   <div class="modal-backdrop" id="renameModal">
     <div class="modal-card">
-      <div class="modal-title">✏️ Rename Project</div>
+      <div class="modal-title">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span>Rename Project</span>
+      </div>
       <input type="text" id="renameInput" class="text-input" placeholder="Enter new project name" />
       <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
         <button class="btn" onclick="closeModal('renameModal')">Cancel</button>
@@ -963,8 +1123,10 @@
       showWelcomeLogo: true, amoledTheme: true, accentSkin: "white", keepKeyboardOpen: false, haptics: true
     };
 
-    const OWL_LOGO_SVG = `<svg width="76" height="76" viewBox="0 0 512 512" aria-label="Onyx Logo"><circle cx="256" cy="256" r="148" fill="#ffffff"/><path d="M197 224 C196 220, 200 218, 205 221 L226 234 C236 231, 276 231, 286 234 L307 221 C312 218, 316 220, 315 224 L308 248 C314 261, 315 282, 307 299 C318 310, 323 334, 319 359 C318 364, 313 367, 309 364 C306 376, 301 384, 296 388 L296 410 L216 410 L216 388 C211 384, 206 376, 203 364 C199 367, 194 364, 193 359 C189 334, 194 310, 205 299 C197 282, 198 261, 204 248 Z" fill="#000000"/></svg>`;
-    const OWL_MINI_SVG = `<svg width="26" height="26" viewBox="0 0 512 512"><circle cx="256" cy="256" r="148" fill="#ffffff"/><path d="M197 224 C196 220, 200 218, 205 221 L226 234 C236 231, 276 231, 286 234 L307 221 C312 218, 316 220, 315 224 L308 248 C314 261, 315 282, 307 299 C318 310, 323 334, 319 359 C318 364, 313 367, 309 364 C306 376, 301 384, 296 388 L296 410 L216 410 L216 388 C211 384, 206 376, 203 364 C199 367, 194 364, 193 359 C189 334, 194 310, 205 299 C197 282, 198 261, 204 248 Z" fill="#000000"/></svg>`;
+    const OWL_LOGO_SVG = `<svg width="72" height="72" viewBox="0 0 512 512" aria-label="Onyx Logo"><circle cx="256" cy="256" r="148" fill="#ffffff"/><path d="M197 224 C196 220, 200 218, 205 221 L226 234 C236 231, 276 231, 286 234 L307 221 C312 218, 316 220, 315 224 L308 248 C314 261, 315 282, 307 299 C318 310, 323 334, 319 359 C318 364, 313 367, 309 364 C306 376, 301 384, 296 388 L296 410 L216 410 L216 388 C211 384, 206 376, 203 364 C199 367, 194 364, 193 359 C189 334, 194 310, 205 299 C197 282, 198 261, 204 248 Z" fill="#000000"/></svg>`;
+    const OWL_MINI_SVG = `<svg width="24" height="24" viewBox="0 0 512 512"><circle cx="256" cy="256" r="148" fill="#ffffff"/><path d="M197 224 C196 220, 200 218, 205 221 L226 234 C236 231, 276 231, 286 234 L307 221 C312 218, 316 220, 315 224 L308 248 C314 261, 315 282, 307 299 C318 310, 323 334, 319 359 C318 364, 313 367, 309 364 C306 376, 301 384, 296 388 L296 410 L216 410 L216 388 C211 384, 206 376, 203 364 C199 367, 194 364, 193 359 C189 334, 194 310, 205 299 C197 282, 198 261, 204 248 Z" fill="#000000"/></svg>`;
+    const PIN_SVG = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+    const CLOSE_SVG = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
     const DEFAULT_FIREBASE_CONFIG = `{
   "apiKey": "AIzaSyCcLCNKDWAeJUlf1a2-Ifit6QsfnQtf_PE",
@@ -1064,9 +1226,9 @@
       if (state.settings.accentSkin && state.settings.accentSkin !== "white") document.body.classList.add("skin-" + state.settings.accentSkin);
       document.querySelectorAll(".skin-chip").forEach(btn => btn.classList.toggle("active", btn.dataset.skin === (state.settings.accentSkin || "white")));
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", state.settings.amoledTheme ? "#000000" : "#0e1015");
+      if (meta) meta.setAttribute("content", state.settings.amoledTheme ? "#000000" : "#0f1115");
     }
-    function setAccentSkin(skin) { state.settings.accentSkin = skin; applyTheme(); saveState(); vibrate(10); showToast(`🎨 Skin: ${skin.toUpperCase()}`); }
+    function setAccentSkin(skin) { state.settings.accentSkin = skin; applyTheme(); saveState(); vibrate(10); showToast(`Theme set to ${skin.toUpperCase()}`); }
 
     let introObjectUrl = null;
     async function launchIntroVideo() {
@@ -1098,9 +1260,9 @@
     function replayIntroNow() { closeSettingsLayer(); launchIntroVideo(); }
     async function pickLocalIntro(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
-      await idbPut("onyx_intro_video", file); showToast("🎞️ Custom intro video saved offline!"); e.target.value = "";
+      await idbPut("onyx_intro_video", file); showToast("Custom intro video saved offline"); e.target.value = "";
     }
-    async function clearLocalIntro() { await idbDelete("onyx_intro_video"); showToast("↺ Reverted to default intro.mp4"); }
+    async function clearLocalIntro() { await idbDelete("onyx_intro_video"); showToast("Reverted to default intro.mp4"); }
 
     function playSciFiChime() {
       if (!state.settings.sciFiChime) return;
@@ -1166,16 +1328,16 @@
     }
     async function pickSystemAudio(type, e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
-      await idbPut("sys_audio_" + type, file); state.systemAudioNames[type] = file.name; saveState(false); refreshSystemAudioBadges(); showToast(`🎵 Saved ${file.name}`); e.target.value = "";
+      await idbPut("sys_audio_" + type, file); state.systemAudioNames[type] = file.name; saveState(false); refreshSystemAudioBadges(); showToast(`Saved ${file.name}`); e.target.value = "";
     }
     async function clearSystemAudio(type) {
-      await idbDelete("sys_audio_" + type); state.systemAudioNames[type] = ""; saveState(false); refreshSystemAudioBadges(); showToast("Voice reset to built-in JARVIS");
+      await idbDelete("sys_audio_" + type); state.systemAudioNames[type] = ""; saveState(false); refreshSystemAudioBadges(); showToast("Reset to default voice");
     }
     function refreshSystemAudioBadges() {
       ["welcome", "vault"].forEach(t => {
         const el = document.getElementById(t + "AudioBadge"), nm = state.systemAudioNames[t];
-        el.textContent = nm ? ("🎵 " + nm) : ("🎵 Pre-loaded: " + t + ".mp3");
-        el.style.display = "inline-block";
+        el.textContent = nm ? nm : ("Pre-loaded: " + t + ".mp3");
+        el.style.display = "inline-flex";
       });
     }
 
@@ -1201,12 +1363,12 @@
         const el = document.createElement("div");
         el.className = "project-item" + (p.id === state.activeProjectId ? " active" : "");
         el.onclick = () => { state.activeProjectId = p.id; saveState(false); renderSidebarProjects(); renderChat(); closeSidebar(); };
-        el.innerHTML = `<span class="project-title">${escapeHtml(p.name)}</span>${p.pinned ? '<span class="pin-indicator">📌</span>' : ""}`;
+        el.innerHTML = `<span class="project-title">${escapeHtml(p.name)}</span>${p.pinned ? `<span class="pin-indicator">${PIN_SVG}</span>` : ""}`;
         list.appendChild(el);
       });
       const active = getActiveProject();
       document.getElementById("topbarTitle").textContent = active ? active.name : "Onyx";
-      document.getElementById("pinMenuBtn").textContent = active && active.pinned ? "📌 Unpin Project" : "📌 Pin Project";
+      document.getElementById("pinMenuLabel").textContent = active && active.pinned ? "Unpin Project" : "Pin Project";
     }
     function createNewProject() {
       vibrate(10); const p = createProjectObj("New Project"); state.projects.unshift(p); state.activeProjectId = p.id;
@@ -1216,21 +1378,21 @@
     function toggleThreeDotMenu(e) { e.stopPropagation(); document.getElementById("threeDotMenu").classList.toggle("open"); }
     document.addEventListener("click", () => document.getElementById("threeDotMenu").classList.remove("open"));
     function clearCurrentChat() {
-      const p = getActiveProject(); if (!p.messages.length) return showToast("Chat is already clean");
+      const p = getActiveProject(); if (!p.messages.length) return showToast("Chat is already empty");
       if (!confirm("Clear all messages in this conversation?")) return;
-      p.messages = []; p.updatedAt = Date.now(); saveState(); renderChat(); showToast("🧹 Chat cleared");
+      p.messages = []; p.updatedAt = Date.now(); saveState(); renderChat(); showToast("Chat cleared");
     }
-    function togglePinCurrent() { const p = getActiveProject(); p.pinned = !p.pinned; saveState(); renderSidebarProjects(); showToast(p.pinned ? "📌 Pinned to top" : "Unpinned"); }
+    function togglePinCurrent() { const p = getActiveProject(); p.pinned = !p.pinned; saveState(); renderSidebarProjects(); showToast(p.pinned ? "Pinned to top" : "Unpinned"); }
     function openRenameModal() { document.getElementById("renameInput").value = getActiveProject().name; openModal("renameModal"); setTimeout(() => document.getElementById("renameInput").focus(), 100); }
     function confirmRenameProject() {
       const val = document.getElementById("renameInput").value.trim(); if (!val) return;
-      const p = getActiveProject(); p.name = val; p.updatedAt = Date.now(); saveState(); renderSidebarProjects(); closeModal("renameModal"); showToast("✏️ Renamed");
+      const p = getActiveProject(); p.name = val; p.updatedAt = Date.now(); saveState(); renderSidebarProjects(); closeModal("renameModal"); showToast("Project renamed");
     }
     function deleteCurrentProject() {
       const p = getActiveProject(); if (!confirm(`Delete "${p.name}" permanently?`)) return;
       state.projects = state.projects.filter(x => x.id !== p.id);
       if (!state.projects.length) state.projects.push(createProjectObj("New Conversation"));
-      state.activeProjectId = state.projects[0].id; saveState(); renderSidebarProjects(); renderChat(); showToast("🗑️ Deleted");
+      state.activeProjectId = state.projects[0].id; saveState(); renderSidebarProjects(); renderChat(); showToast("Project deleted");
     }
 
     const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } return t; })();
@@ -1278,10 +1440,10 @@
       closeModal("shareZipModal");
       const file = new File([zipBlob], zipFilename, { type: "application/zip" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ title: p.name, files: [file] }); showToast(pin ? "🔒 PIN-protected ZIP shared!" : "📦 ZIP shared!"); return; } catch (e) {}
+        try { await navigator.share({ title: p.name, files: [file] }); showToast(pin ? "PIN-protected ZIP shared" : "ZIP shared"); return; } catch (e) {}
       }
       downloadBlob(zipBlob, zipFilename);
-      showToast(pin ? `🔒 Downloaded PIN-locked ${zipFilename}` : `📦 Downloaded ${zipFilename}`);
+      showToast(pin ? `Downloaded locked ${zipFilename}` : `Downloaded ${zipFilename}`);
     }
 
     let calcBuf = "0", calcExprStr = "";
@@ -1340,9 +1502,9 @@
     }
     function openQuickDock() {
       const grid = document.getElementById("quickDockGrid");
-      const tiles = state.miniApps.map(a => `<button class="quick-dock-tile" onclick="closeModal('quickDockModal');launchMiniAppById('${a.id}')"><span>🚀 ${escapeHtml(a.name)}</span><small>Code: ${escapeHtml(a.code)}</small></button>`);
-      tiles.push(`<button class="quick-dock-tile" onclick="closeModal('quickDockModal');playSystemGreeting('vault');openVaultLayer()"><span>🔐 Secret Base</span><small>Command Center</small></button>`);
-      if (state.settings.panicMode) tiles.push(`<button class="quick-dock-tile" onclick="closeModal('quickDockModal');triggerPanicMode()"><span>🚨 Panic Mode</span><small>Calculator</small></button>`);
+      const tiles = state.miniApps.map(a => `<button class="quick-dock-tile" onclick="closeModal('quickDockModal');launchMiniAppById('${a.id}')"><span>${escapeHtml(a.name)}</span><small>Code: ${escapeHtml(a.code)}</small></button>`);
+      tiles.push(`<button class="quick-dock-tile" onclick="closeModal('quickDockModal');playSystemGreeting('vault');openVaultLayer()"><span>Command Center</span><small>Vault</small></button>`);
+      if (state.settings.panicMode) tiles.push(`<button class="quick-dock-tile" onclick="closeModal('quickDockModal');triggerPanicMode()"><span>Panic Mode</span><small>Calculator</small></button>`);
       grid.innerHTML = tiles.join(""); openModal("quickDockModal");
     }
 
@@ -1354,7 +1516,7 @@
       const p = getActiveProject(), box = document.getElementById("chatInner");
       box.innerHTML = "";
       if (!p.messages.length) {
-        box.innerHTML = `<div class="welcome-stage">${state.settings.showWelcomeLogo ? `<div class="welcome-logo-box" id="welcomeOwlTrigger">${OWL_LOGO_SVG}</div>` : ""}<h1 class="welcome-title">What are we working on?</h1><p class="welcome-sub">Type a message, or a code to open a mini app.</p></div>`;
+        box.innerHTML = `<div class="welcome-stage">${state.settings.showWelcomeLogo ? `<div class="welcome-logo-box" id="welcomeOwlTrigger">${OWL_LOGO_SVG}</div>` : ""}<h1 class="welcome-title">What are we working on?</h1><p class="welcome-sub">Type a message, or enter a code to launch a mini-app.</p></div>`;
         bindOwlLongPress(); return;
       }
       p.messages.forEach(m => {
@@ -1391,18 +1553,18 @@
       saveState(); renderSidebarProjects(); renderChat();
 
       if (!navigator.onLine || !state.settings.liveGeminiAI) {
-        p.messages.push({ role: "ai", text: "Onyx is currently operating in Offline Mode. Live artificial intelligence requires an active internet connection to generate responses, so cloud reasoning is temporarily paused.\n\nHowever, your core workspace remains completely functional offline — you can still enter your secret vault passcode, launch any of your installed mini-apps using their custom codes, inspect HTML files offline, and manage your saved projects. The moment your connection returns, live AI and cloud sync will resume automatically.", ts: Date.now() });
+        p.messages.push({ role: "ai", text: "Onyx is currently operating in Offline Mode. Live AI requires an active internet connection, so cloud responses are paused.\n\nYour local workspace remains fully active — you can open your vault, launch installed mini-apps, inspect HTML files, and manage projects offline.", ts: Date.now() });
         saveState(); renderChat(); return;
       }
       if (!state.geminiKey) {
-        p.messages.push({ role: "ai", text: "Live AI is ready, Sir — just add your free Google AI Studio API key once inside Sidebar ➔ Settings ➔ Google AI Studio API Key to activate Onyx's online brain.", ts: Date.now() });
+        p.messages.push({ role: "ai", text: "Add your Google AI Studio API key in Sidebar -> Settings to activate live responses.", ts: Date.now() });
         saveState(); renderChat(); return;
       }
 
       isChatBusy = true; document.getElementById("sendBtn").disabled = true;
       const box = document.getElementById("chatInner"), loader = document.createElement("div");
       loader.className = "msg-ai-wrap";
-      loader.innerHTML = `<div class="ai-badge-icon">${OWL_MINI_SVG}</div><div class="typing-row"><div class="spinner"></div><span>Onyx is thinking...</span></div>`;
+      loader.innerHTML = `<div class="ai-badge-icon">${OWL_MINI_SVG}</div><div class="typing-row"><div class="spinner"></div><span>Thinking...</span></div>`;
       box.appendChild(loader); document.getElementById("chatFeed").scrollTop = document.getElementById("chatFeed").scrollHeight;
 
       try {
@@ -1411,7 +1573,7 @@
         const reply = await callGeminiAPI(historyParts, `You are Onyx, a sharp, helpful personal AI created by KAIRO. Give clear, concise, practical answers.${memContext}`);
         p.messages.push({ role: "ai", text: reply, ts: Date.now() });
       } catch (err) {
-        p.messages.push({ role: "ai", text: `⚠️ Connection error: ${err.message}`, ts: Date.now() });
+        p.messages.push({ role: "ai", text: `Connection error: ${err.message}`, ts: Date.now() });
       } finally {
         isChatBusy = false; document.getElementById("sendBtn").disabled = false; saveState(); renderChat();
       }
@@ -1443,26 +1605,26 @@
 
     async function generateMiniAppWithAI() {
       const prompt = document.getElementById("aiFactoryPrompt").value.trim();
-      if (!prompt) return showToast("⚠️ Describe the mini-app you want");
-      if (!navigator.onLine) return showToast("✈️ AI Factory needs internet");
-      if (!state.geminiKey) return showToast("🔑 Add your Gemini API key in Settings first");
-      const btn = document.getElementById("aiFactoryBtn"); btn.disabled = true; btn.textContent = "⏳ Building Mini-App...";
+      if (!prompt) return showToast("Describe the mini-app you want");
+      if (!navigator.onLine) return showToast("AI Factory requires an internet connection");
+      if (!state.geminiKey) return showToast("Add your Gemini API key in Settings first");
+      const btn = document.getElementById("aiFactoryBtn"); btn.disabled = true; btn.textContent = "Generating...";
       try {
         const raw = await callGeminiAPI([{ role: "user", parts: [{ text: `Build a complete, polished, mobile-first, dark-mode (jet black #000 background) single-file HTML/CSS/JS mini-app for: "${prompt}". Use window.OnyxMemory.get(key) and window.OnyxMemory.set(key, val) (with localStorage fallback) to persist data. Return ONLY raw valid HTML starting with <!DOCTYPE html> and ending with </html>. No markdown explanation.` }] }], "You are an expert mobile web-app engineer building sleek single-file HTML mini-apps for Onyx OS.");
         document.getElementById("newAppHtml").value = stripCodeFences(raw);
         if (!document.getElementById("newAppName").value) document.getElementById("newAppName").value = prompt.slice(0, 22);
-        showToast("✨ Mini-App generated! Running analyzer..."); await analyzeAndPreviewHtml();
-      } catch (err) { showToast("⚠️ AI Factory failed: " + err.message); }
-      finally { btn.disabled = false; btn.textContent = "✨ Generate Mini-App with AI"; }
+        showToast("Mini-App generated — running analyzer"); await analyzeAndPreviewHtml();
+      } catch (err) { showToast("AI Factory failed: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "Generate Mini-App"; }
     }
 
     function loadHtmlFromFile(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { document.getElementById("newAppHtml").value = reader.result || ""; if (!document.getElementById("newAppName").value) document.getElementById("newAppName").value = file.name.replace(/\.html?$/i, ""); showToast(`📂 Loaded ${file.name}`); };
+      reader.onload = () => { document.getElementById("newAppHtml").value = reader.result || ""; if (!document.getElementById("newAppName").value) document.getElementById("newAppName").value = file.name.replace(/\.html?$/i, ""); showToast(`Loaded ${file.name}`); };
       reader.readAsText(file); e.target.value = "";
     }
-    async function pasteToAddBox() { try { document.getElementById("newAppHtml").value = await navigator.clipboard.readText(); showToast("📋 Pasted HTML"); } catch (e) { showToast("Tap inside the box to paste manually"); } }
+    async function pasteToAddBox() { try { document.getElementById("newAppHtml").value = await navigator.clipboard.readText(); showToast("Pasted HTML"); } catch (e) { showToast("Tap inside the box to paste manually"); } }
     function resetAppEditor() {
       editingMiniAppId = null; document.getElementById("editorModeHeading").textContent = "1. Paste, Load, or Edit HTML Mini-App";
       document.getElementById("newAppHtml").value = ""; document.getElementById("newAppName").value = ""; document.getElementById("newAppCode").value = "";
@@ -1522,30 +1684,30 @@
       else if (e.data.type === "ONYX_PREVIEW_ERR") {
         lastPreviewRuntimeErrors.push(e.data);
         const rep = document.getElementById("analyzerReport"); rep.className = "report-box err";
-        rep.innerHTML += `<div class="report-line">⚡ Runtime Error (Preview Line ~${e.data.line || "?"}): ${escapeHtml(e.data.msg)}</div>`;
+        rep.innerHTML += `<div class="report-line">Runtime Error (Line ~${e.data.line || "?"}): ${escapeHtml(e.data.msg)}</div>`;
       }
     });
 
     async function analyzeAndPreviewHtml() {
-      const code = document.getElementById("newAppHtml").value.trim(); if (!code) return showToast("⚠️ Paste your HTML code first");
+      const code = document.getElementById("newAppHtml").value.trim(); if (!code) return showToast("Paste HTML code first");
       lastPreviewRuntimeErrors = [];
       const rep = document.getElementById("analyzerReport"), offlineErrors = runOfflineHtmlAnalyzer(code);
       document.getElementById("previewFrameWrap").classList.add("show");
       document.getElementById("testPreviewFrame").srcdoc = injectErrorTrapAndMemory(code, true);
       if (offlineErrors.length) {
         rep.className = "report-box err";
-        rep.innerHTML = `<strong>⚠️ Offline Analyzer Found ${offlineErrors.length} Issue(s):</strong>` + offlineErrors.map(e => `<div class="report-line">Line ${e.line}: ${escapeHtml(e.msg)}</div>`).join("");
+        rep.innerHTML = `<strong>Offline Analyzer found ${offlineErrors.length} issue(s):</strong>` + offlineErrors.map(e => `<div class="report-line">Line ${e.line}: ${escapeHtml(e.msg)}</div>`).join("");
       } else {
         rep.className = "report-box ok";
-        rep.innerHTML = `<strong>✅ Offline Check Passed!</strong> Zero tag or JS syntax errors detected. Live preview is running below — tap <strong>Confirm & Install</strong> when ready!`;
+        rep.innerHTML = `<strong>Offline Check Passed.</strong> Zero tag or JS syntax errors detected. Preview is running below.`;
       }
       if (navigator.onLine && state.settings.aiBugScanner && state.geminiKey) {
-        rep.innerHTML += `<div style="margin-top:8px;opacity:0.8;">🧠 Running Online AI Deep Bug Scan...</div>`;
+        rep.innerHTML += `<div style="margin-top:8px;opacity:0.8;">Running Online AI Deep Bug Scan...</div>`;
         try {
           const numbered = code.split("\n").map((l, idx) => `${idx + 1}: ${l}`).join("\n");
           const aiText = await callGeminiAPI([{ role: "user", parts: [{ text: `Inspect this line-numbered HTML/CSS/JS app for any broken code, missing IDs, or logic bugs. If completely clean, reply strictly with "ALL CLEAN — No bugs found." Otherwise list ONLY real bugs with their exact Line number.\n\n${numbered}` }] }], "You are a concise, precise HTML/JS code debugger. Always state exact line numbers.");
           if (!/ALL CLEAN/i.test(aiText) && offlineErrors.length === 0) rep.className = "report-box err";
-          rep.innerHTML += `<div class="report-line"><strong>🧠 AI Scan:</strong>\n${escapeHtml(aiText)}</div>`;
+          rep.innerHTML += `<div class="report-line"><strong>AI Scan:</strong>\n${escapeHtml(aiText)}</div>`;
         } catch (err) { rep.innerHTML += `<div class="report-line">AI scan skipped (${escapeHtml(err.message)})</div>`; }
       }
     }
@@ -1554,11 +1716,11 @@
     function pickPendingMiniAppAudio(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
       pendingAudioBlob = file; pendingAudioName = file.name;
-      document.getElementById("pendingAudioName").textContent = "🎵 " + file.name;
-      document.getElementById("pendingAudioName").style.display = "inline-block";
+      document.getElementById("pendingAudioName").textContent = file.name;
+      document.getElementById("pendingAudioName").style.display = "inline-flex";
       document.getElementById("testPendingAudioBtn").style.display = "inline-flex";
       document.getElementById("clearPendingAudioBtn").style.display = "inline-flex";
-      showToast(`🎵 Selected ${file.name}`); e.target.value = "";
+      showToast(`Selected ${file.name}`); e.target.value = "";
     }
     function testPendingMiniAppAudio() { if (!pendingAudioBlob) return; const u = URL.createObjectURL(pendingAudioBlob), a = new Audio(u); a.onended = () => URL.revokeObjectURL(u); a.play(); }
     function clearPendingMiniAppAudio() {
@@ -1570,13 +1732,13 @@
 
     async function confirmInstallMiniApp() {
       const html = document.getElementById("newAppHtml").value.trim(), name = document.getElementById("newAppName").value.trim(), code = document.getElementById("newAppCode").value.trim();
-      if (!html) return showToast("⚠️ Paste HTML code first");
-      if (!name) return showToast("⚠️ Give this mini-app a name");
-      if (!code) return showToast("⚠️ Enter a custom launch code");
-      if (code.toLowerCase() === state.vaultPasscode.toLowerCase()) return showToast("⚠️ Cannot match Vault Passcode!");
-      if (state.panicCode && code.toLowerCase() === state.panicCode.toLowerCase()) return showToast("⚠️ Cannot match Panic Code!");
+      if (!html) return showToast("Paste HTML code first");
+      if (!name) return showToast("Enter a name for this mini-app");
+      if (!code) return showToast("Enter a custom launch code");
+      if (code.toLowerCase() === state.vaultPasscode.toLowerCase()) return showToast("Cannot match Vault Passcode");
+      if (state.panicCode && code.toLowerCase() === state.panicCode.toLowerCase()) return showToast("Cannot match Panic Code");
       const duplicate = state.miniApps.find(a => a.code.toLowerCase() === code.toLowerCase() && a.id !== editingMiniAppId);
-      if (duplicate) return showToast(`⚠️ Code "${code}" is already used by ${duplicate.name}`);
+      if (duplicate) return showToast(`Code "${code}" is already used by ${duplicate.name}`);
 
       if (editingMiniAppId) {
         const target = state.miniApps.find(a => a.id === editingMiniAppId);
@@ -1584,20 +1746,20 @@
           target.name = name; target.code = code; target.html = html; target.updatedAt = Date.now();
           if (pendingAudioBlob) { await idbPut("mini_audio_" + target.id, pendingAudioBlob); target.audioName = pendingAudioName; }
         }
-        showToast(`✅ Updated "${name}" (Code: ${code})`);
+        showToast(`Updated "${name}" (Code: ${code})`);
       } else {
         const newApp = { id: "app_" + Date.now(), name, code, html, audioName: pendingAudioName || "", createdAt: Date.now() };
         if (pendingAudioBlob) await idbPut("mini_audio_" + newApp.id, pendingAudioBlob);
         state.miniApps.unshift(newApp);
-        playSystemGreeting("miniapp_added"); showToast(`🚀 Installed "${name}"! Type "${code}" in chat to launch.`);
+        playSystemGreeting("miniapp_added"); showToast(`Installed "${name}" (Code: ${code})`);
       }
       saveState(); resetAppEditor(); switchVaultTab("apps");
     }
 
     function renderInstalledApps() {
       const container = document.getElementById("installedAppsList");
-      if (!state.miniApps.length) { container.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">No mini-apps installed yet. Tap <strong>+ Add / AI Factory</strong> above to load or generate your first one!</p>`; return; }
-      container.innerHTML = state.miniApps.map(app => `<div class="miniapp-card"><div class="miniapp-top"><strong style="font-size:0.95rem;">${escapeHtml(app.name)}</strong><span class="code-badge">Code: ${escapeHtml(app.code)}</span></div><div style="font-size:0.75rem;color:var(--text-muted);">${app.html.split("\n").length} lines • ${app.audioName ? `🎵 ${escapeHtml(app.audioName)}` : `🎙️ Auto Voice ("Welcome to ${escapeHtml(app.name)}, Sir.")`}</div><div class="btn-row" style="margin-top:2px;"><button class="btn primary sm" onclick="launchMiniAppById('${app.id}')">▶ Launch</button><button class="btn sm" onclick="editMiniAppById('${app.id}')">✏️ Edit</button><button class="btn danger sm" onclick="deleteMiniAppById('${app.id}')">🗑️ Delete</button></div></div>`).join("");
+      if (!state.miniApps.length) { container.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">No mini-apps installed yet. Use <strong>Add & AI Factory</strong> to load or generate one.</p>`; return; }
+      container.innerHTML = state.miniApps.map(app => `<div class="miniapp-card"><div class="miniapp-top"><strong style="font-size:0.92rem;">${escapeHtml(app.name)}</strong><span class="code-badge">${escapeHtml(app.code)}</span></div><div style="font-size:0.74rem;color:var(--text-muted);">${app.html.split("\n").length} lines • ${app.audioName ? escapeHtml(app.audioName) : `Auto voice`}</div><div class="btn-row" style="margin-top:2px;"><button class="btn primary sm" onclick="launchMiniAppById('${app.id}')">Launch</button><button class="btn sm" onclick="editMiniAppById('${app.id}')">Edit</button><button class="btn danger sm" onclick="deleteMiniAppById('${app.id}')">Delete</button></div></div>`).join("");
     }
     function launchMiniAppById(id) { const app = state.miniApps.find(a => a.id === id); if (app) { closeVaultLayer(); launchMiniApp(app); } }
     function editMiniAppById(id) {
@@ -1605,12 +1767,12 @@
       editingMiniAppId = app.id; document.getElementById("editorModeHeading").textContent = `Editing: ${app.name}`;
       document.getElementById("newAppHtml").value = app.html; document.getElementById("newAppName").value = app.name; document.getElementById("newAppCode").value = app.code;
       clearPendingMiniAppAudio();
-      if (app.audioName) { document.getElementById("pendingAudioName").textContent = "🎵 Saved: " + app.audioName; document.getElementById("pendingAudioName").style.display = "inline-block"; }
+      if (app.audioName) { document.getElementById("pendingAudioName").textContent = "Saved: " + app.audioName; document.getElementById("pendingAudioName").style.display = "inline-flex"; }
       switchVaultTab("add");
     }
     async function deleteMiniAppById(id) {
       const app = state.miniApps.find(a => a.id === id); if (!app || !confirm(`Remove "${app.name}"?`)) return;
-      state.miniApps = state.miniApps.filter(a => a.id !== id); await idbDelete("mini_audio_" + id); saveState(); renderInstalledApps(); showToast("🗑️ Mini-app removed");
+      state.miniApps = state.miniApps.filter(a => a.id !== id); await idbDelete("mini_audio_" + id); saveState(); renderInstalledApps(); showToast("Mini-app removed");
     }
 
     function refreshFinderAppSelect() {
@@ -1619,10 +1781,10 @@
     function loadFinderFromApp() { const app = state.miniApps.find(a => a.id === document.getElementById("finderAppSelect").value); if (app) document.getElementById("finderHtmlBox").value = app.html; }
     async function runCodeFinder() {
       const html = document.getElementById("finderHtmlBox").value.trim(), q = document.getElementById("finderQueryInput").value.trim(), out = document.getElementById("finderResultBox");
-      if (!html || !q) return showToast("⚠️ Provide both HTML and what to search");
+      if (!html || !q) return showToast("Provide both HTML and a search query");
       const lines = html.split("\n");
       if (navigator.onLine && state.geminiKey) {
-        out.className = "report-box ok"; out.textContent = "🔍 Scanning HTML with Onyx AI Code Surgeon...";
+        out.className = "report-box ok"; out.textContent = "Scanning HTML with Onyx AI Code Surgeon...";
         try {
           const numbered = lines.map((l, i) => `${i + 1}: ${l}`).join("\n");
           out.textContent = await callGeminiAPI([{ role: "user", parts: [{ text: `Locate the exact code for: "${q}". State the exact line numbers, show the relevant code block, and briefly explain how to edit it.\n\n${numbered}` }] }], "You are a precise code locator. Always give exact line numbers and clean snippets.");
@@ -1632,53 +1794,53 @@
       const keywords = q.toLowerCase().split(/\s+/).filter(w => w.length > 2), hits = [];
       lines.forEach((line, idx) => {
         if (keywords.some(k => line.toLowerCase().includes(k))) {
-          const block = []; for (let j = Math.max(0, idx - 1); j <= Math.min(lines.length - 1, idx + 2); j++) block.push(`${j === idx ? "➜" : " "} Line ${j + 1}: ${lines[j]}`);
+          const block = []; for (let j = Math.max(0, idx - 1); j <= Math.min(lines.length - 1, idx + 2); j++) block.push(`${j === idx ? ">" : " "} Line ${j + 1}: ${lines[j]}`);
           hits.push(block.join("\n"));
         }
       });
-      if (!hits.length) { out.className = "report-box err"; out.textContent = `No exact offline matches found for "${q}". Try shorter keywords or connect online for AI search.`; }
+      if (!hits.length) { out.className = "report-box err"; out.textContent = `No offline matches found for "${q}". Try shorter keywords or connect online for AI search.`; }
       else { out.className = "report-box ok"; out.textContent = `Offline Finder located ${hits.length} match(es):\n\n` + hits.slice(0, 12).join("\n\n---\n\n"); }
     }
     async function runCodeSurgeonPatch() {
       const html = document.getElementById("finderHtmlBox").value.trim(), patchReq = document.getElementById("surgeonPatchInput").value.trim(), out = document.getElementById("finderResultBox");
-      if (!html || !patchReq) return showToast("⚠️ Provide source HTML and patch instruction");
-      if (!navigator.onLine || !state.geminiKey) return showToast("🔑 Auto-Patch needs internet + Gemini API key");
-      const btn = document.getElementById("surgeonPatchBtn"); btn.disabled = true; btn.textContent = "⏳ Patching HTML...";
+      if (!html || !patchReq) return showToast("Provide source HTML and patch instruction");
+      if (!navigator.onLine || !state.geminiKey) return showToast("Auto-Patch requires internet and a Gemini API key");
+      const btn = document.getElementById("surgeonPatchBtn"); btn.disabled = true; btn.textContent = "Patching...";
       try {
         const raw = await callGeminiAPI([{ role: "user", parts: [{ text: `Apply this exact modification/merge to the HTML file below:\n"${patchReq}"\n\nPreserve all other working code and return ONLY the complete updated raw HTML starting with <!DOCTYPE html>. No markdown.\n\nSOURCE HTML:\n${html}` }] }], "You are Onyx Code Surgeon. Safely merge edits into single-file HTML apps without breaking existing logic.");
         document.getElementById("finderHtmlBox").value = stripCodeFences(raw);
         out.className = "report-box ok";
-        out.textContent = "✅ Patch merged successfully! Tap 'Open in Preview' to test or 'Save Patch Back to Mini-App' if editing an installed app.";
+        out.textContent = "Patch merged successfully. Open in Preview to test or save back to the mini-app.";
         document.getElementById("sendSurgeonToPreviewBtn").style.display = "inline-flex";
         document.getElementById("applySurgeonToAppBtn").style.display = document.getElementById("finderAppSelect").value ? "inline-flex" : "none";
-      } catch (err) { out.className = "report-box err"; out.textContent = "⚠️ Auto-Patch failed: " + err.message; }
-      finally { btn.disabled = false; btn.textContent = "⚡ Auto-Patch HTML (AI)"; }
+      } catch (err) { out.className = "report-box err"; out.textContent = "Auto-Patch failed: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Auto-Patch HTML (AI)"; }
     }
     function saveSurgeonPatchToApp() {
       const app = state.miniApps.find(a => a.id === document.getElementById("finderAppSelect").value); if (!app) return;
-      app.html = document.getElementById("finderHtmlBox").value.trim(); app.updatedAt = Date.now(); saveState(); showToast(`💾 Patched "${app.name}"!`);
+      app.html = document.getElementById("finderHtmlBox").value.trim(); app.updatedAt = Date.now(); saveState(); showToast(`Patched "${app.name}"`);
     }
     function sendSurgeonToEditor() { document.getElementById("newAppHtml").value = document.getElementById("finderHtmlBox").value.trim(); switchVaultTab("add"); analyzeAndPreviewHtml(); }
 
     function changeVaultPasscode() {
       const cur = document.getElementById("curPassInput").value.trim(), nw = document.getElementById("newPassInput").value.trim(), cf = document.getElementById("confirmPassInput").value.trim();
-      if (cur !== state.vaultPasscode) return showToast("⚠️ Current passcode is wrong!");
-      if (!nw || nw.length < 2) return showToast("⚠️ New passcode is too short");
-      if (nw !== cf) return showToast("⚠️ New passcodes do not match");
-      if (state.miniApps.some(a => a.code.toLowerCase() === nw.toLowerCase())) return showToast("⚠️ Code already used by a mini-app!");
+      if (cur !== state.vaultPasscode) return showToast("Current passcode is incorrect");
+      if (!nw || nw.length < 2) return showToast("New passcode is too short");
+      if (nw !== cf) return showToast("New passcodes do not match");
+      if (state.miniApps.some(a => a.code.toLowerCase() === nw.toLowerCase())) return showToast("Code already used by a mini-app");
       state.vaultPasscode = nw; saveState();
       document.getElementById("curPassInput").value = ""; document.getElementById("newPassInput").value = ""; document.getElementById("confirmPassInput").value = "";
-      showToast("🔐 Vault Passcode updated!");
+      showToast("Vault passcode updated");
     }
     function savePanicCode() {
-      const val = document.getElementById("panicCodeInput").value.trim(); if (!val) return showToast("⚠️ Enter a panic code");
-      if (val.toLowerCase() === state.vaultPasscode.toLowerCase()) return showToast("⚠️ Cannot match Vault Passcode!");
-      state.panicCode = val; saveState(); showToast(`🚨 Panic Code set to "${val}"`);
+      const val = document.getElementById("panicCodeInput").value.trim(); if (!val) return showToast("Enter a panic code");
+      if (val.toLowerCase() === state.vaultPasscode.toLowerCase()) return showToast("Cannot match Vault Passcode");
+      state.panicCode = val; saveState(); showToast(`Panic code set to "${val}"`);
     }
     function exportOnyxBackup() {
       const backup = { format: "ONYX_KAIRO_BACKUP_V2", exportedAt: new Date().toISOString(), data: { vaultPasscode: state.vaultPasscode, panicCode: state.panicCode, projects: state.projects, miniApps: state.miniApps, sharedMemory: state.sharedMemory, schedule: state.schedule, settings: state.settings } };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }), `onyx-backup-${new Date().toISOString().slice(0,10)}.onyx`);
-      showToast("📤 Exported full .onyx backup!");
+      showToast("Exported .onyx backup");
     }
     function importOnyxBackup(e) {
       const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -1695,19 +1857,19 @@
           if (Array.isArray(d.schedule)) state.schedule = d.schedule;
           if (d.settings) state.settings = { ...DEFAULT_SETTINGS, ...d.settings };
           saveState(); applyTheme(); renderSidebarProjects(); renderChat(); renderInstalledApps(); renderSharedMemoryList();
-          showToast("📥 Backup restored cleanly!");
-        } catch (err) { showToast("⚠️ Restore failed: " + err.message); }
+          showToast("Backup restored");
+        } catch (err) { showToast("Restore failed: " + err.message); }
       };
       reader.readAsText(file); e.target.value = "";
     }
     function renderSharedMemoryList() {
       const el = document.getElementById("sharedMemoryList"), keys = Object.keys(state.sharedMemory);
-      if (!keys.length) { el.innerHTML = `<p style="font-size:0.8rem;color:var(--text-dim);">No shared memory entries yet. When mini-apps save data, it appears right here!</p>`; return; }
-      el.innerHTML = keys.map(k => `<div class="task-item"><div style="min-width:0;overflow:hidden;"><strong style="font-size:0.82rem;">${escapeHtml(k)}</strong><div style="font-size:0.76rem;color:var(--text-muted);word-break:break-all;">${escapeHtml(typeof state.sharedMemory[k] === "object" ? JSON.stringify(state.sharedMemory[k]) : String(state.sharedMemory[k]))}</div></div><button class="btn danger sm" onclick="deleteSharedMemoryItem('${escapeAttr(k)}')">✕</button></div>`).join("");
+      if (!keys.length) { el.innerHTML = `<p style="font-size:0.8rem;color:var(--text-dim);">No shared memory entries yet.</p>`; return; }
+      el.innerHTML = keys.map(k => `<div class="task-item"><div style="min-width:0;overflow:hidden;"><strong style="font-size:0.82rem;">${escapeHtml(k)}</strong><div style="font-size:0.76rem;color:var(--text-muted);word-break:break-all;">${escapeHtml(typeof state.sharedMemory[k] === "object" ? JSON.stringify(state.sharedMemory[k]) : String(state.sharedMemory[k]))}</div></div><button class="btn danger sm" onclick="deleteSharedMemoryItem('${escapeAttr(k)}')" aria-label="Delete">${CLOSE_SVG}</button></div>`).join("");
     }
     function addSharedMemoryItem() {
       const k = document.getElementById("memKeyInput").value.trim(), v = document.getElementById("memValInput").value.trim(); if (!k) return;
-      state.sharedMemory[k] = v; saveState(); document.getElementById("memKeyInput").value = ""; document.getElementById("memValInput").value = ""; renderSharedMemoryList(); showToast("🧠 Memory updated");
+      state.sharedMemory[k] = v; saveState(); document.getElementById("memKeyInput").value = ""; document.getElementById("memValInput").value = ""; renderSharedMemoryList(); showToast("Memory updated");
     }
     function deleteSharedMemoryItem(k) { delete state.sharedMemory[k]; saveState(); renderSharedMemoryList(); }
 
@@ -1739,8 +1901,8 @@
     function deleteScheduleTask(id) { state.schedule = state.schedule.filter(x => x.id !== id); saveState(); renderScheduleList(); }
     function renderScheduleList() {
       const box = document.getElementById("scheduleList");
-      if (!state.schedule.length) { box.innerHTML = `<p style="font-size:0.84rem;color:var(--text-dim);text-align:center;padding:24px;">No tasks scheduled yet. Add your study targets above!</p>`; return; }
-      box.innerHTML = state.schedule.map(t => `<div class="task-item ${t.done ? "done" : ""}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="toggleScheduleTask('${t.id}')"><input type="checkbox" ${t.done ? "checked" : ""} style="width:17px;height:17px;accent-color:#10b981;" /><div><span style="font-size:0.88rem;font-weight:600;display:block;">${escapeHtml(t.title)}</span>${t.time ? `<small style="color:var(--text-muted);font-size:0.74rem;">⏰ ${escapeHtml(t.time)}</small>` : ""}</div></div><button class="btn danger sm" onclick="deleteScheduleTask('${t.id}')">✕</button></div>`).join("");
+      if (!state.schedule.length) { box.innerHTML = `<p style="font-size:0.84rem;color:var(--text-dim);text-align:center;padding:24px;">No tasks scheduled yet.</p>`; return; }
+      box.innerHTML = state.schedule.map(t => `<div class="task-item ${t.done ? "done" : ""}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="toggleScheduleTask('${t.id}')"><input type="checkbox" ${t.done ? "checked" : ""} style="width:17px;height:17px;accent-color:#10b981;" /><div><span style="font-size:0.88rem;font-weight:500;display:block;">${escapeHtml(t.title)}</span>${t.time ? `<small style="color:var(--text-muted);font-size:0.74rem;">${escapeHtml(t.time)}</small>` : ""}</div></div><button class="btn danger sm" onclick="deleteScheduleTask('${t.id}')" aria-label="Delete">${CLOSE_SVG}</button></div>`).join("");
     }
 
     function openSettingsLayer() {
@@ -1763,7 +1925,7 @@
       state.geminiModel = document.getElementById("geminiModelSelect").value;
       state.geminiCustomModel = document.getElementById("geminiCustomModelInput").value.trim();
       state.firebaseConfigRaw = document.getElementById("firebaseConfigInput").value.trim() || DEFAULT_FIREBASE_CONFIG;
-      saveState(); showToast("💾 AI & Firebase config saved!");
+      saveState(); showToast("Configuration saved");
       if (state.firebaseConfigRaw) initFirebaseFromConfig(true);
     }
 
@@ -1787,7 +1949,7 @@
             .replace(/'([^']*)'/g, '"$1"');
           cfg = JSON.parse(normalized);
         }
-      } catch (e) { if (notify) showToast("⚠️ Invalid Firebase config — check braces & quotes"); return; }
+      } catch (e) { if (notify) showToast("Invalid Firebase config"); return; }
       try {
         const [appMod, authMod, fsMod] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
@@ -1804,21 +1966,28 @@
             if (state.settings.firebaseSync) await pullOrMergeFromFirebase();
           }
         });
-        if (notify) showToast("☁️ Firebase connected! Tap Google Sign-In in Sidebar.");
-      } catch (err) { if (notify) showToast("⚠️ Firebase init failed: " + err.message); }
+        if (notify) showToast("Firebase connected");
+      } catch (err) { if (notify) showToast("Firebase init failed: " + err.message); }
     }
     function updateAccountCardUI() {
       const av = document.getElementById("accountAvatar"), nm = document.getElementById("accountName"), st = document.getElementById("accountStatus");
-      if (fbUser) { av.innerHTML = fbUser.photoURL ? `<img src="${fbUser.photoURL}" alt="User" />` : (fbUser.displayName || "U")[0]; nm.textContent = fbUser.displayName || fbUser.email || "Google User"; st.textContent = "☁️ Connected • Tap to Sign Out"; }
-      else { av.textContent = "G"; nm.textContent = "Sign in with Google"; st.textContent = state.firebaseConfigRaw ? "Tap to sign in" : "Add Firebase in Settings"; }
+      if (fbUser) {
+        av.innerHTML = fbUser.photoURL ? `<img src="${fbUser.photoURL}" alt="User" />` : (fbUser.displayName || "U")[0];
+        nm.textContent = fbUser.displayName || fbUser.email || "Google User";
+        st.innerHTML = `<span class="status-dot connected"></span><span>Connected • Tap to Sign Out</span>`;
+      } else {
+        av.textContent = "G";
+        nm.textContent = "Sign in with Google";
+        st.innerHTML = `<span class="status-dot"></span><span>${state.firebaseConfigRaw ? "Tap to sign in" : "Add Firebase in Settings"}</span>`;
+      }
     }
     async function handleGoogleAccountClick() {
-      if (!navigator.onLine) return showToast("✈️ Offline — Google login needs internet");
-      if (!state.firebaseConfigRaw) { openSettingsLayer(); return showToast("☁️ Paste your Firebase Config JSON in Settings first"); }
+      if (!navigator.onLine) return showToast("Offline — Google login needs internet");
+      if (!state.firebaseConfigRaw) { openSettingsLayer(); return showToast("Paste your Firebase config in Settings first"); }
       if (!fbAuth) await initFirebaseFromConfig(true); if (!fbAuth || !fbModules) return;
       if (fbUser) { if (confirm(`Sign out of ${fbUser.email}? Local data stays safe on your phone.`)) { await fbModules.signOut(fbAuth); showToast("Signed out"); } return; }
       try { await fbModules.signInWithPopup(fbAuth, new fbModules.GoogleAuthProvider()); }
-      catch (err) { try { await fbModules.signInWithRedirect(fbAuth, new fbModules.GoogleAuthProvider()); } catch (err2) { showToast("⚠️ Google login failed: " + err2.message); } }
+      catch (err) { try { await fbModules.signInWithRedirect(fbAuth, new fbModules.GoogleAuthProvider()); } catch (err2) { showToast("Google login failed: " + err2.message); } }
     }
     async function pushStateToFirebase() {
       if (!fbUser || !fbDb || !fbModules || !navigator.onLine) return;
@@ -1843,15 +2012,15 @@
             state.schedule = cloud.schedule || state.schedule;
             state.settings = { ...DEFAULT_SETTINGS, ...(cloud.settings || {}) };
             if (state.geminiModel === "gemini-2.5-flash" || state.geminiModel === "models/gemini-2.5-flash") state.geminiModel = "gemini-3.5-flash-lite";
-            saveState(false); applyTheme(); renderSidebarProjects(); renderChat(); showToast("☁️ Synced latest data from Firebase");
+            saveState(false); applyTheme(); renderSidebarProjects(); renderChat(); showToast("Synced latest data from cloud");
           } else await pushStateToFirebase();
         } else await pushStateToFirebase();
       } catch (e) {}
     }
     async function forceCloudSync() {
-      if (!navigator.onLine) return showToast("✈️ Offline — will sync automatically when online");
+      if (!navigator.onLine) return showToast("Offline — will sync when online");
       if (!fbUser) return showToast("Sign in with Google in Sidebar first");
-      await pushStateToFirebase(); showToast("☁️ Cloud sync complete!");
+      await pushStateToFirebase(); showToast("Cloud sync complete");
     }
 
     function downloadBlob(blob, filename) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); }
