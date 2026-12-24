@@ -666,6 +666,14 @@
     }
   
     /* ================= MULTI-FILE MINI-APP EDITOR TABS ================= */
+    .file-preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .file-preset-chip {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2); color: var(--text-muted); font-size: 0.75rem;
+      font-weight: 500; cursor: pointer;
+    }
+    .file-preset-chip:hover, .file-preset-chip:active { color: var(--text-main); border-color: var(--accent); }
+
     .file-tabs-bar {
       display: flex; align-items: center; gap: 6px; overflow-x: auto;
       padding: 4px 0 10px; scrollbar-width: none;
@@ -737,7 +745,7 @@
           <div class="brand-name-wrap">
             <span class="brand-name">Onyx</span>
             <span class="brand-sub">by KAIRO</span>
-            <span class="brand-version">v9</span>
+            <span class="brand-version" id="appVersionLabel">v1.2</span>
           </div>
         </div>
         <button class="icon-btn" onclick="closeSidebar()" aria-label="Close sidebar">
@@ -1081,6 +1089,27 @@
     </div>
   </div>
 
+  
+  <!-- ================= ADD MINI-APP FILE MODAL ================= -->
+  <div class="modal-backdrop" id="addFileModal" onclick="if(event.target===this)closeModal('addFileModal')">
+    <div class="modal-card">
+      <div class="modal-title">Add project file</div>
+      <div class="modal-desc">Create a new file tab inside this mini-app project.</div>
+      <div class="file-preset-row">
+        <button type="button" class="file-preset-chip" onclick="fillAddFilePreset('style.css')">style.css</button>
+        <button type="button" class="file-preset-chip" onclick="fillAddFilePreset('app.js')">app.js</button>
+        <button type="button" class="file-preset-chip" onclick="fillAddFilePreset('page2.html')">page2.html</button>
+        <button type="button" class="file-preset-chip" onclick="fillAddFilePreset('sw.js')">sw.js</button>
+        <button type="button" class="file-preset-chip" onclick="fillAddFilePreset('manifest.json')">manifest.json</button>
+      </div>
+      <input type="text" id="newMiniAppFileNameInput" class="text-input" placeholder="e.g. style.css or app.js" style="margin-bottom:18px;" onkeydown="if(event.key==='Enter')confirmAddMiniAppFile()" />
+      <div class="modal-pill-stack">
+        <button class="modal-pill-btn primary" onclick="confirmAddMiniAppFile()">Add file</button>
+        <button class="modal-pill-btn neutral" onclick="closeModal('addFileModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= RENAME MODAL ================= -->
   <div class="modal-backdrop" id="renameModal" onclick="if(event.target===this)closeModal('renameModal')">
     <div class="modal-card">
@@ -1186,7 +1215,7 @@
               <span class="audio-tag" id="miniapp_addedAudioBadge" style="display:none;"></span>
             </div>
           </div>
-          <label class="switch"><input type="checkbox" data-setting="voiceMiniApp" /><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" data-setting="voiceMiniAppAdded" /><span class="slider"></span></label>
         </div>
         <div class="toggle-row">
           <div class="toggle-info"><h4>Mini-App Launch Voice</h4><p>Plays each mini-app's custom audio or speaks welcome greeting</p></div>
@@ -1467,6 +1496,7 @@
   <div id="toast">Ready</div>
 
   <script>
+    const APP_VERSION = "v1.2";
     const STATE_KEY = "onyx_kairo_state_v1";
     const HIDDEN_AT_KEY = "onyx_last_hidden_ts";
     const IDB_NAME = "onyx_kairo_media_db";
@@ -1474,7 +1504,7 @@
 
     const DEFAULT_SETTINGS = {
       playIntro: true, showIntroSkip: false,
-      voiceMaster: true, voiceAppOpen: true, voiceWelcome: true, voiceVault: true, voiceMiniApp: true, sciFiChime: true,
+      voiceMaster: true, voiceAppOpen: true, voiceWelcome: true, voiceVault: true, voiceMiniAppAdded: true, voiceMiniApp: true, sciFiChime: true,
       doubleTapExit: false, autoWipeCodes: true, owlQuickDock: true, panicMode: true, shakePanic: false,
       liveGeminiAI: true, aiBugScanner: true, firebaseSync: true, sharedMemory: true,
       showWelcomeLogo: true, amoledTheme: true, accentSkin: "white", keepKeyboardOpen: false, haptics: true
@@ -1768,7 +1798,7 @@
     }
     async function playBundledAudio(url) {
       try {
-        const bustUrl = url + (url.includes("?") ? "&" : "?") + "v=6";
+        const bustUrl = url + (url.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(APP_VERSION);
         const a = new Audio(bustUrl);
         await a.play();
         return true;
@@ -1779,7 +1809,7 @@
       if (!forceTest && type === "app_open" && !state.settings.voiceAppOpen) return true;
       if (!forceTest && type === "welcome" && !state.settings.voiceWelcome) return true;
       if (!forceTest && type === "vault" && !state.settings.voiceVault) return true;
-      if (!forceTest && type === "miniapp_added" && !state.settings.voiceMiniApp) return true;
+      if (!forceTest && type === "miniapp_added" && !state.settings.voiceMiniAppAdded) return true;
       playSciFiChime();
       if (await playAudioBlobByKey("sys_audio_" + type)) return true;
       const bundledMap = { welcome: "./welcome.mp3", vault: "./vault.mp3", miniapp_added: "./miniapp-added.mp3" };
@@ -2614,14 +2644,24 @@
     }
     function promptAddMiniAppFile() {
       syncActiveMiniAppFileContent();
-      const raw = prompt("New file name (e.g. style.css, app.js, sw.js, manifest.json, page2.html):");
-      if (!raw) return;
-      const clean = normalizeFileKey(raw);
-      if (!clean) return showToast("Invalid filename");
+      const inp = document.getElementById("newMiniAppFileNameInput");
+      if (inp) inp.value = "";
+      openModal("addFileModal");
+      setTimeout(() => inp && inp.focus(), 100);
+    }
+    function fillAddFilePreset(name) {
+      const inp = document.getElementById("newMiniAppFileNameInput");
+      if (inp) { inp.value = name; inp.focus(); }
+    }
+    function confirmAddMiniAppFile() {
+      const inp = document.getElementById("newMiniAppFileNameInput");
+      const clean = normalizeFileKey(inp ? inp.value : "");
+      if (!clean) return showToast("Enter a file name");
       if (!draftMiniAppFiles.hasOwnProperty(clean)) {
         draftMiniAppFiles[clean] = "";
       }
       activeDraftFile = clean;
+      closeModal("addFileModal");
       renderMiniAppFileTabs();
       showToast(`Opened ${clean}`);
     }
@@ -2634,38 +2674,76 @@
       renderMiniAppFileTabs();
       showToast(`Removed ${name}`);
     }
-    function bundleMultiFileApp(filesMap) {
+    function bundleSingleHtmlEntry(filesMap, entryName) {
       const files = filesMap && typeof filesMap === "object" ? filesMap : { "index.html": "" };
-      const entryKey = files.hasOwnProperty("index.html") ? "index.html" : (Object.keys(files).find(k => /\.html?$/i.test(k)) || Object.keys(files)[0]);
+      const entryKey = (entryName && files.hasOwnProperty(entryName))
+        ? entryName
+        : (files.hasOwnProperty("index.html") ? "index.html" : (Object.keys(files).find(k => /\.html?$/i.test(k)) || Object.keys(files)[0]));
       let out = String(files[entryKey] || "");
-      // Inline matching <link rel="stylesheet" href="..."> with project CSS files
-      out = out.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi, (full, href) => {
+      const safeCss = (txt) => String(txt || "").replace(/<\/style>/gi, "<\\/style>");
+      const safeJs = (txt) => String(txt || "").replace(/<\/script>/gi, "<\\/script>");
+
+      // Inline matching stylesheet links with project CSS files
+      out = out.replace(/<link[^>]+href=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi, (full, href) => {
         const key = normalizeFileKey(href.split("?")[0]);
-        if (files.hasOwnProperty(key)) return `<style data-bundled="${escapeAttr(key)}">
-${files[key]}
-</style>`;
+        if (files.hasOwnProperty(key)) return "<style data-bundled=\"" + escapeAttr(key) + "\">\n" + safeCss(files[key]) + "\n</style>";
         return full;
       });
-      // Inline matching <script src="..."></script> with project JS files
-      out = out.replace(/<script([^>]+)src=["']([^"']+\.m?js)["']([^>]*)><\/script>/gi, (full, pre, src, post) => {
+
+      // Inline matching external script tags with project JS files
+      out = out.replace(/<script([^>]+)src=["']([^"']+\.m?js(?:\?[^"']*)?)["']([^>]*)>\s*<\/script>/gi, (full, pre, src, post) => {
         const key = normalizeFileKey(src.split("?")[0]);
-        if (files.hasOwnProperty(key)) return `<script${pre} data-bundled="${escapeAttr(key)}"${post}>
-${files[key]}
-<\/script>`;
+        if (files.hasOwnProperty(key)) {
+          const attrs = (pre + " " + post).replace(/\b(?:defer|async)\b/gi, "").trim();
+          const attrStr = attrs ? " " + attrs : "";
+          return "<script" + attrStr + " data-bundled=\"" + escapeAttr(key) + "\">\n" + safeJs(files[key]) + "\n<" + "/script>";
+        }
         return full;
       });
-      // Append any remaining non-empty CSS/JS files not explicitly linked in index.html (skip sw.js)
+
+      // Append unlinked CSS files into <head> and unlinked regular JS files (skip sw.js) before </body>
       Object.keys(files).forEach(k => {
         const content = String(files[k] || "").trim();
         if (!content || k === entryKey) return;
         const low = k.toLowerCase();
-        if (low.endsWith(".css") && !out.includes(`data-bundled="${escapeAttr(k)}"`)) {
-          const styleTag = `<style data-bundled="${escapeAttr(k)}">
-${content}
-</style>`;
+        if (low.endsWith(".css") && !out.includes('data-bundled="' + escapeAttr(k) + '"')) {
+          const styleTag = "<style data-bundled=\"" + escapeAttr(k) + "\">\n" + safeCss(content) + "\n</style>";
           out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, styleTag + "\n</head>") : styleTag + "\n" + out;
+        } else if ((low.endsWith(".js") || low.endsWith(".mjs")) && low !== "sw.js" && !low.endsWith("/sw.js") && !out.includes('data-bundled="' + escapeAttr(k) + '"')) {
+          const scriptTag = "<script data-bundled=\"" + escapeAttr(k) + "\">\n" + safeJs(content) + "\n<" + "/script>";
+          out = /<\/body>/i.test(out) ? out.replace(/<\/body>/i, scriptTag + "\n</body>") : out + "\n" + scriptTag;
         }
       });
+
+      return out;
+    }
+
+    function bundleMultiFileApp(filesMap) {
+      const files = filesMap && typeof filesMap === "object" ? filesMap : { "index.html": "" };
+      let out = bundleSingleHtmlEntry(files, "index.html");
+      const extraHtmlPages = Object.keys(files).filter(k => /\.html?$/i.test(k));
+      if (extraHtmlPages.length > 1) {
+        const pagesMap = {};
+        extraHtmlPages.forEach(p => { pagesMap[p] = bundleSingleHtmlEntry(files, p); });
+        const safePagesJson = JSON.stringify(pagesMap).replace(/<\/script>/gi, "<\\/script>").replace(/</g, "\\u003c");
+        const navScript = "<script>\n" +
+          "window.OnyxPages=" + safePagesJson + ";\n" +
+          "window.OnyxNavigate=function(target){\n" +
+          "  var clean=String(target||'').trim().replace(/^\\.\\//,'').replace(/^\\/+/, '').split('?')[0].split('#')[0];\n" +
+          "  if(window.OnyxPages&&window.OnyxPages[clean]){\n" +
+          "    document.open();document.write(window.OnyxPages[clean]);document.close();return true;\n" +
+          "  }\n" +
+          "  return false;\n" +
+          "};\n" +
+          "document.addEventListener('click',function(ev){\n" +
+          "  var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;\n" +
+          "  if(!a)return;\n" +
+          "  var href=a.getAttribute('href')||'';\n" +
+          "  if(!/^https?:|^mailto:|^tel:|^#/i.test(href)&&window.OnyxNavigate(href)){ev.preventDefault();}\n" +
+          "});\n" +
+          "<" + "/script>";
+        out = /<\/body>/i.test(out) ? out.replace(/<\/body>/i, navScript + "\n</body>") : out + "\n" + navScript;
+      }
       return out;
     }
     function getDraftBundledHtml() {
@@ -2943,8 +3021,27 @@ ${content}
       } catch (err) { out.className = "report-box err"; out.textContent = "Auto-Patch failed: " + err.message; }
       finally { btn.disabled = false; btn.textContent = "Auto-Patch HTML (AI)"; }
     }
-    function saveSurgeonPatchToApp() { const a = state.miniApps.find(x => x.id === document.getElementById("finderAppSelect").value); if (!a) return; a.html = document.getElementById("finderHtmlBox").value.trim(); a.updatedAt = Date.now(); saveState(); showToast(`Patched "${a.name}"`); }
-    function sendSurgeonToEditor() { document.getElementById("newAppHtml").value = document.getElementById("finderHtmlBox").value.trim(); switchVaultTab("add"); analyzeAndPreviewHtml(); }
+    function saveSurgeonPatchToApp() {
+      const a = state.miniApps.find(x => x.id === document.getElementById("finderAppSelect").value);
+      if (!a) return;
+      const patched = document.getElementById("finderHtmlBox").value.trim();
+      a.html = patched;
+      if (a.files && typeof a.files === "object") {
+        const entry = a.files.hasOwnProperty("index.html") ? "index.html" : (Object.keys(a.files).find(k => /\.html?$/i.test(k)) || "index.html");
+        a.files[entry] = patched;
+      }
+      a.updatedAt = Date.now();
+      saveState();
+      showToast(`Patched "${a.name}"`);
+    }
+    function sendSurgeonToEditor() {
+      const patched = document.getElementById("finderHtmlBox").value.trim();
+      draftMiniAppFiles["index.html"] = patched;
+      activeDraftFile = "index.html";
+      renderMiniAppFileTabs();
+      switchVaultTab("add");
+      analyzeAndPreviewHtml();
+    }
 
     function changeVaultPasscode() {
       const cur = document.getElementById("curPassInput").value.trim(), nw = document.getElementById("newPassInput").value.trim(), cf = document.getElementById("confirmPassInput").value.trim();
