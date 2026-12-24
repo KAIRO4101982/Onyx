@@ -1,4 +1,4 @@
-const CACHE_NAME = "onyx-kairo-v9";
+const CACHE_NAME = "onyx-kairo-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
