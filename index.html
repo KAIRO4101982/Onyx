@@ -2663,9 +2663,7 @@ ${files[key]}
           const styleTag = `<style data-bundled="${escapeAttr(k)}">
 ${content}
 </style>`;
-          out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, styleTag + "
-</head>") : styleTag + "
-" + out;
+          out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, styleTag + "\n</head>") : styleTag + "\n" + out;
         }
       });
       return out;
