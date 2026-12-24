@@ -745,7 +745,7 @@
           <div class="brand-name-wrap">
             <span class="brand-name">Onyx</span>
             <span class="brand-sub">by KAIRO</span>
-            <span class="brand-version" id="appVersionLabel">v1.2</span>
+            <span class="brand-version" id="appVersionLabel">v1.4</span>
           </div>
         </div>
         <button class="icon-btn" onclick="closeSidebar()" aria-label="Close sidebar">
@@ -1161,23 +1161,8 @@
 
         <div class="toggle-row">
           <div class="toggle-info">
-            <h4>App Open / Reopen Jarvis Greeting</h4>
-            <p>Speaks immediately when you open Onyx, close &amp; reopen it, or unlock your phone screen</p>
-            <input type="text" id="appOpenGreetingInput" class="text-input" style="margin-top:8px;" placeholder="Welcome, sir. What can I do for you?" onchange="saveGreetingText()" />
-            <div class="audio-picker-row">
-              <input type="file" id="appOpenAudioInput" accept="audio/*" style="display:none" onchange="pickSystemAudio('app_open', event)" />
-              <button class="btn sm" onclick="document.getElementById('appOpenAudioInput').click()">Upload MP3</button>
-              <button class="btn sm" onclick="playSystemGreeting('app_open', true)">Test</button>
-              <button class="btn sm danger" onclick="clearSystemAudio('app_open')">Reset</button>
-              <span class="audio-tag" id="app_openAudioBadge" style="display:none;"></span>
-            </div>
-          </div>
-          <label class="switch"><input type="checkbox" data-setting="voiceAppOpen" /><span class="slider"></span></label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
             <h4>New Account Welcome Voice</h4>
+            <p>Plays once when signing in with a new Google account</p>
             <div class="audio-picker-row">
               <input type="file" id="welcomeAudioInput" accept="audio/*" style="display:none" onchange="pickSystemAudio('welcome', event)" />
               <button class="btn sm" onclick="document.getElementById('welcomeAudioInput').click()">Upload MP3</button>
@@ -1496,15 +1481,18 @@
   <div id="toast">Ready</div>
 
   <script>
-    const APP_VERSION = "v1.2";
+    const APP_VERSION = "v1.4";
     const STATE_KEY = "onyx_kairo_state_v1";
-    const HIDDEN_AT_KEY = "onyx_last_hidden_ts";
+    const GUEST_STATE_KEY = "onyx_kairo_guest_v1";
+    const UID_STATE_PREFIX = "onyx_kairo_uid_";
+    const WELCOMED_UIDS_KEY = "onyx_welcomed_uids_v1";
+    const AUTH_FLOW_KEY = "onyx_auth_in_progress";
     const IDB_NAME = "onyx_kairo_media_db";
     const IDB_STORE = "media_blobs";
 
     const DEFAULT_SETTINGS = {
       playIntro: true, showIntroSkip: false,
-      voiceMaster: true, voiceAppOpen: true, voiceWelcome: true, voiceVault: true, voiceMiniAppAdded: true, voiceMiniApp: true, sciFiChime: true,
+      voiceMaster: true, voiceWelcome: true, voiceVault: true, voiceMiniAppAdded: true, voiceMiniApp: true, sciFiChime: true,
       doubleTapExit: false, autoWipeCodes: true, owlQuickDock: true, panicMode: true, shakePanic: false,
       liveGeminiAI: true, aiBugScanner: true, firebaseSync: true, sharedMemory: true,
       showWelcomeLogo: true, amoledTheme: true, accentSkin: "white", keepKeyboardOpen: false, haptics: true
@@ -1545,30 +1533,49 @@
   "appId": "1:232212599819:web:70a8dd3cc2a7a6d2cda30e"
 }`;
 
+    function createBlankState(ownerUid = null) {
+      const c = createChatObj("New chat");
+      return {
+        ownerUid: ownerUid,
+        accountWelcomed: false,
+        vaultPasscode: "1234", panicCode: "999",
+        activeChatId: c.id,
+        chats: [c],
+        projectFolders: [],
+        miniApps: [], sharedMemory: {}, schedule: [],
+        settings: { ...DEFAULT_SETTINGS },
+        geminiKey: "", geminiModel: "gemini-3.5-flash-lite", geminiCustomModel: "",
+        firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG,
+        systemAudioNames: { welcome: "", vault: "", miniapp_added: "" },
+        updatedAt: 0
+      };
+    }
+
     let state = {
+      ownerUid: null,
+      accountWelcomed: false,
       vaultPasscode: "1234", panicCode: "999",
       activeChatId: null,
       chats: [],
       projectFolders: [],
       miniApps: [], sharedMemory: {}, schedule: [],
       settings: { ...DEFAULT_SETTINGS },
-      appOpenGreetingText: "Welcome, sir. What can I do for you?",
       geminiKey: "", geminiModel: "gemini-3.5-flash-lite", geminiCustomModel: "",
-      firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG, welcomedUids: [],
-      systemAudioNames: { app_open: "", welcome: "", vault: "", miniapp_added: "" },
-      updatedAt: Date.now()
+      firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG,
+      systemAudioNames: { welcome: "", vault: "", miniapp_added: "" },
+      updatedAt: 0
     };
 
     let activeChatId = null, isChatBusy = false, editingMiniAppId = null, pendingAudioBlob = null, pendingAudioName = "";
     let draftMiniAppFiles = { "index.html": "" }, activeDraftFile = "index.html";
     let lastPreviewRuntimeErrors = [], runningMiniApp = null;
-    let fbModules = null, fbAuth = null, fbDb = null, fbUser = null, syncTimer = null;
+    let fbModules = null, fbAuth = null, fbDb = null, fbUser = null, syncTimer = null, fbAuthListenerAttached = false, fbSyncPending = false;
     let currentProjectFilter = "all";
     let contextTargetChatId = null, contextTargetProjectId = null;
     let pendingDelete = null, pendingRename = null, pendingZipTarget = null;
     let pendingAttachment = null, pendingAssignChatToNewProjectId = null;
     let recognition = null, isRecordingVoice = false, voiceCanceled = false, lastClearedChatSnapshot = null;
-    let pendingAppOpenGreeting = false, introPlaying = false, toastTimer = null, lastGreetedAt = 0, hasUserInteracted = false;
+    let introPlaying = false, toastTimer = null;
     const mediaUrlCache = {};
 
     function openMediaDB() {
@@ -1592,63 +1599,101 @@
       return c;
     }
 
+    function normalizeLoadedState(parsed, fallbackOwnerUid = null) {
+      const base = createBlankState(fallbackOwnerUid);
+      const merged = {
+        ...base,
+        ...(parsed || {}),
+        ownerUid: (parsed && parsed.ownerUid) ? parsed.ownerUid : fallbackOwnerUid,
+        accountWelcomed: Boolean(parsed && parsed.accountWelcomed),
+        vaultPasscode: (parsed && parsed.vaultPasscode) ? String(parsed.vaultPasscode) : "1234",
+        panicCode: (parsed && parsed.panicCode) ? String(parsed.panicCode) : "999",
+        firebaseConfigRaw: (parsed && parsed.firebaseConfigRaw && parsed.firebaseConfigRaw.trim()) ? parsed.firebaseConfigRaw : DEFAULT_FIREBASE_CONFIG,
+        settings: { ...DEFAULT_SETTINGS, ...((parsed && parsed.settings) || {}) },
+        systemAudioNames: { welcome: "", vault: "", miniapp_added: "", ...((parsed && parsed.systemAudioNames) || {}) },
+        projectFolders: Array.isArray(parsed && parsed.projectFolders) ? parsed.projectFolders : [],
+        miniApps: Array.isArray(parsed && parsed.miniApps) ? parsed.miniApps : [],
+        sharedMemory: (parsed && parsed.sharedMemory && typeof parsed.sharedMemory === "object") ? { ...parsed.sharedMemory } : {},
+        schedule: Array.isArray(parsed && parsed.schedule) ? parsed.schedule : [],
+        updatedAt: (parsed && typeof parsed.updatedAt === "number") ? parsed.updatedAt : 0
+      };
+      delete merged.settings.voiceAppOpen;
+      delete merged.systemAudioNames.app_open;
+      if (Array.isArray(parsed && parsed.chats) && parsed.chats.length) {
+        merged.chats = parsed.chats;
+      } else if (Array.isArray(parsed && parsed.projects) && parsed.projects.length) {
+        merged.chats = parsed.projects.map(p => ({ ...p, projectId: p.projectId || null }));
+        merged.activeChatId = parsed.activeProjectId || merged.chats[0].id;
+      }
+      if (!Array.isArray(merged.chats) || !merged.chats.length) {
+        const c = createChatObj("New chat");
+        merged.chats = [c];
+        merged.activeChatId = c.id;
+      }
+      if (merged.geminiModel === "gemini-2.5-flash" || merged.geminiModel === "models/gemini-2.5-flash") {
+        merged.geminiModel = "gemini-3.5-flash-lite";
+      }
+      if (!merged.chats.some(c => c.id === merged.activeChatId)) {
+        merged.activeChatId = merged.chats[0].id;
+      }
+      return merged;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...state, ...parsed,
-            panicCode: parsed.panicCode || "999",
-            appOpenGreetingText: parsed.appOpenGreetingText || "Welcome, sir. What can I do for you?",
-            firebaseConfigRaw: (parsed.firebaseConfigRaw && parsed.firebaseConfigRaw.trim()) ? parsed.firebaseConfigRaw : DEFAULT_FIREBASE_CONFIG,
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-            systemAudioNames: { app_open: "", welcome: "", vault: "", miniapp_added: "", ...(parsed.systemAudioNames || {}) },
-            projectFolders: Array.isArray(parsed.projectFolders) ? parsed.projectFolders : []
-          };
-          if (!Array.isArray(state.chats) || !state.chats.length) {
-            if (Array.isArray(parsed.projects) && parsed.projects.length) {
-              state.chats = parsed.projects.map(p => ({ ...p, projectId: p.projectId || null }));
-              state.activeChatId = parsed.activeProjectId || state.chats[0].id;
-            }
-          }
-          if (state.geminiModel === "gemini-2.5-flash" || state.geminiModel === "models/gemini-2.5-flash") {
-            state.geminiModel = "gemini-3.5-flash-lite";
-          }
+          state = normalizeLoadedState(JSON.parse(raw), null);
+        } else {
+          state = createBlankState(null);
         }
-      } catch (e) {}
-      if (!state.chats || !state.chats.length) {
-        const c = createChatObj("New chat");
-        state.chats = [c]; state.activeChatId = c.id;
+      } catch (e) {
+        state = createBlankState(null);
       }
       activeChatId = state.chats.some(c => c.id === state.activeChatId) ? state.activeChatId : state.chats[0].id;
       state.activeChatId = activeChatId;
     }
 
-    function saveState(triggerCloud = true) {
-      state.activeChatId = activeChatId;
-      state.updatedAt = Date.now();
+    function writeLocalStateSnapshots() {
       try {
-        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STATE_KEY, serialized);
+        if (state.ownerUid) {
+          localStorage.setItem(UID_STATE_PREFIX + state.ownerUid, serialized);
+        } else {
+          localStorage.setItem(GUEST_STATE_KEY, serialized);
+        }
       } catch (err) {
         showToast("Storage nearly full — clear old media chats");
       }
-      if (triggerCloud && state.settings.firebaseSync && fbUser && navigator.onLine) {
+    }
+
+    function saveState(triggerCloud = true, forcePush = false) {
+      state.activeChatId = activeChatId;
+      if (fbUser && fbUser.uid) state.ownerUid = fbUser.uid;
+      if (triggerCloud || forcePush) state.updatedAt = Date.now();
+      writeLocalStateSnapshots();
+      if ((forcePush || (triggerCloud && state.settings.firebaseSync)) && fbUser && navigator.onLine) {
+        fbSyncPending = true;
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => pushStateToFirebase(), 1200);
+        syncTimer = setTimeout(() => { pushStateToFirebase(false); }, forcePush ? 120 : 600);
       }
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
       loadState(); applyTheme(); renderChatHistory(); renderChat();
       bindSettingsControls(); renderMiniAppFileTabs(); setupSwipeGestures(); setupDoubleTapSensor(); setupPanicCalculatorHoldExit(); setupShakeDetector();
-      try { localStorage.removeItem(HIDDEN_AT_KEY); } catch (e) {}
       setupLifecycleMonitor();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-      if (state.settings.playIntro) {
+      let returningFromAuthRedirect = false;
+      try {
+        if (sessionStorage.getItem(AUTH_FLOW_KEY) === "1") {
+          returningFromAuthRedirect = true;
+          sessionStorage.removeItem(AUTH_FLOW_KEY);
+        }
+      } catch (e) {}
+      if (state.settings.playIntro && !returningFromAuthRedirect) {
         await launchIntroVideo();
-      } else {
-        triggerAppOpenGreeting("launch");
       }
       if (state.firebaseConfigRaw) initFirebaseFromConfig(false);
     });
@@ -1656,66 +1701,23 @@
     window.addEventListener("online", () => { if (state.settings.firebaseSync && fbUser) pushStateToFirebase(); });
     window.addEventListener("popstate", () => { if (runningMiniApp) closeMiniApp(false); });
 
-    /* ================= LIFECYCLE MONITOR (INSTANT ON APP OPEN / SCREEN-OFF REOPEN) ================= */
+    /* ================= LIFECYCLE MONITOR (SILENT BACKGROUND SYNC ONLY) ================= */
     function setupLifecycleMonitor() {
-      const markHidden = () => {
-        try { localStorage.setItem(HIDDEN_AT_KEY, "1"); } catch (e) {}
+      const flushOnLeave = () => {
+        if (fbSyncPending && fbUser && navigator.onLine) {
+          clearTimeout(syncTimer);
+          pushStateToFirebase(false);
+        }
       };
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") {
-          markHidden();
-        } else if (document.visibilityState === "visible") {
-          const wasHidden = localStorage.getItem(HIDDEN_AT_KEY) === "1";
-          if (wasHidden) {
-            try { localStorage.removeItem(HIDDEN_AT_KEY); } catch (e) {}
-            triggerAppOpenGreeting("resume");
-          }
-        }
+        if (document.visibilityState === "hidden") flushOnLeave();
       });
-      window.addEventListener("pagehide", markHidden);
-      window.addEventListener("pageshow", (e) => {
-        if (e.persisted) {
-          try { localStorage.removeItem(HIDDEN_AT_KEY); } catch (err) {}
-          triggerAppOpenGreeting("resume");
-        }
-      });
-
-      // Track first user interaction so cold-launch Jarvis greeting plays immediately on first tap if browser blocks autoplay
-      document.addEventListener("pointerdown", () => {
-        hasUserInteracted = true;
-        if (pendingAppOpenGreeting && !introPlaying && !isPanicOpen()) {
-          pendingAppOpenGreeting = false;
-          lastGreetedAt = Date.now();
-          playSystemGreeting("app_open", false);
-        }
-      }, { passive: true });
+      window.addEventListener("pagehide", flushOnLeave);
     }
 
     function isPanicOpen() {
       const el = document.getElementById("panicCalcOverlay");
       return Boolean(el && el.classList.contains("open"));
-    }
-
-    async function triggerAppOpenGreeting(reason) {
-      if (!state.settings.voiceMaster || !state.settings.voiceAppOpen) return;
-      if (isPanicOpen() || introPlaying) {
-        pendingAppOpenGreeting = true;
-        return;
-      }
-      const now = Date.now();
-      // Short 1s guard prevents visibilitychange + pageshow from double-speaking at the same moment
-      if (now - lastGreetedAt < 1000) return;
-      lastGreetedAt = now;
-      if (reason !== "resume" && !hasUserInteracted) {
-        // Installed PWA can autoplay uploaded MP3 immediately; wait for first tap only for speechSynthesis fallback
-        const hasCustomMp3 = Boolean(await idbGet("sys_audio_app_open"));
-        if (!hasCustomMp3) {
-          pendingAppOpenGreeting = true;
-          return;
-        }
-      }
-      const played = await playSystemGreeting("app_open", false);
-      if (!played) pendingAppOpenGreeting = true;
     }
 
     function vibrate(ms = 12) { if (state.settings.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
@@ -1756,7 +1758,6 @@
       introPlaying = false;
       setTimeout(() => {
         o.classList.remove("active", "fade-out");
-        triggerAppOpenGreeting("post_intro");
       }, 420);
     }
     function replayIntroNow() { closeSettingsLayer(); launchIntroVideo(); }
@@ -1805,8 +1806,8 @@
       } catch (e) { return false; }
     }
     async function playSystemGreeting(type, forceTest = false) {
+      if (type === "app_open") return true;
       if (!forceTest && !state.settings.voiceMaster) return true;
-      if (!forceTest && type === "app_open" && !state.settings.voiceAppOpen) return true;
       if (!forceTest && type === "welcome" && !state.settings.voiceWelcome) return true;
       if (!forceTest && type === "vault" && !state.settings.voiceVault) return true;
       if (!forceTest && type === "miniapp_added" && !state.settings.voiceMiniAppAdded) return true;
@@ -1815,7 +1816,6 @@
       const bundledMap = { welcome: "./welcome.mp3", vault: "./vault.mp3", miniapp_added: "./miniapp-added.mp3" };
       if (bundledMap[type] && await playBundledAudio(bundledMap[type])) return true;
       const fallbackMap = {
-        app_open: state.appOpenGreetingText || "Welcome, sir. What can I do for you?",
         welcome: "Welcome, sir. I am Onyx, by Kairo.",
         vault: "Welcome back, sir.",
         miniapp_added: "Very good, sir. The new mini-app has been integrated."
@@ -1832,22 +1832,15 @@
       playSciFiChime();
       if (!(await playAudioBlobByKey("mini_audio_" + app.id))) setTimeout(() => speakBritishJarvis(`Welcome to ${app.name}, sir.`), state.settings.sciFiChime ? 160 : 0);
     }
-    async function pickSystemAudio(type, e) { const f = e.target.files && e.target.files[0]; if (!f) return; await idbPut("sys_audio_" + type, f); state.systemAudioNames[type] = f.name; saveState(false); refreshSystemAudioBadges(); showToast(`Saved ${f.name}`); e.target.value = ""; }
-    async function clearSystemAudio(type) { await idbDelete("sys_audio_" + type); state.systemAudioNames[type] = ""; saveState(false); refreshSystemAudioBadges(); showToast("Reset to default voice"); }
-    function saveGreetingText() {
-      const inp = document.getElementById("appOpenGreetingInput");
-      state.appOpenGreetingText = inp.value.trim() || "Welcome, sir. What can I do for you?";
-      saveState();
-      showToast("Greeting updated");
-    }
+    async function pickSystemAudio(type, e) { const f = e.target.files && e.target.files[0]; if (!f) return; await idbPut("sys_audio_" + type, f); state.systemAudioNames[type] = f.name; saveState(true); refreshSystemAudioBadges(); showToast(`Saved ${f.name}`); e.target.value = ""; }
+    async function clearSystemAudio(type) { await idbDelete("sys_audio_" + type); state.systemAudioNames[type] = ""; saveState(true); refreshSystemAudioBadges(); showToast("Reset to default voice"); }
     function refreshSystemAudioBadges() {
       const defaults = {
-        app_open: "Built-in Jarvis voice",
         welcome: "Pre-loaded: welcome.mp3",
         vault: "Pre-loaded: vault.mp3",
         miniapp_added: "Pre-loaded: miniapp-added.mp3"
       };
-      ["app_open", "welcome", "vault", "miniapp_added"].forEach(t => {
+      ["welcome", "vault", "miniapp_added"].forEach(t => {
         const el = document.getElementById(t + "AudioBadge");
         if (!el) return;
         const nm = state.systemAudioNames[t];
@@ -3096,20 +3089,61 @@
     function deleteScheduleTask(id) { state.schedule = state.schedule.filter(x => x.id !== id); saveState(); renderScheduleList(); }
     function renderScheduleList() { const box = document.getElementById("scheduleList"); box.innerHTML = state.schedule.length ? state.schedule.map(t => `<div class="task-item ${t.done?"done":""}"><span onclick="toggleScheduleTask('${t.id}')" style="flex:1;cursor:pointer;">${escapeHtml(t.title)}${t.time?` <small style="color:var(--text-muted)">(${escapeHtml(t.time)})</small>`:""}</span><button class="btn danger sm" onclick="deleteScheduleTask('${t.id}')">Delete</button></div>`).join("") : `<p style="font-size:0.84rem;color:var(--text-dim);text-align:center;padding:24px;">No tasks scheduled.</p>`; }
 
+    function syncSettingsInputsUI() {
+      const kInp = document.getElementById("geminiKeyInput");
+      if (kInp) kInp.value = state.geminiKey || "";
+      const mSel = document.getElementById("geminiModelSelect");
+      if (mSel) mSel.value = state.geminiModel || "gemini-3.5-flash-lite";
+      const cmInp = document.getElementById("geminiCustomModelInput");
+      if (cmInp) cmInp.value = state.geminiCustomModel || "";
+      const fbInp = document.getElementById("firebaseConfigInput");
+      if (fbInp) fbInp.value = state.firebaseConfigRaw || DEFAULT_FIREBASE_CONFIG;
+      const pInp = document.getElementById("panicCodeInput");
+      if (pInp) pInp.value = state.panicCode || "999";
+    }
+    function refreshAllUI() {
+      applyTheme();
+      bindSettingsControls();
+      syncSettingsInputsUI();
+      refreshSystemAudioBadges();
+      renderChatHistory();
+      renderChat();
+      renderProjectsPage();
+      renderInstalledApps();
+      refreshFinderAppSelect();
+      renderScheduleList();
+      renderSharedMemoryList();
+      updateAccountCardUI();
+    }
     function openSettingsLayer() {
-      closeSidebar(); bindSettingsControls(); refreshSystemAudioBadges(); applyTheme();
-      document.getElementById("appOpenGreetingInput").value = state.appOpenGreetingText || "Welcome, sir. What can I do for you?";
-      document.getElementById("geminiKeyInput").value = state.geminiKey || "";
-      document.getElementById("geminiModelSelect").value = state.geminiModel || "gemini-3.5-flash-lite";
-      document.getElementById("geminiCustomModelInput").value = state.geminiCustomModel || "";
-      document.getElementById("firebaseConfigInput").value = state.firebaseConfigRaw || DEFAULT_FIREBASE_CONFIG;
+      closeSidebar(); bindSettingsControls(); syncSettingsInputsUI(); refreshSystemAudioBadges(); applyTheme();
       document.getElementById("settingsLayer").classList.add("open");
     }
     function closeSettingsLayer() { document.getElementById("settingsLayer").classList.remove("open"); renderChat(); }
-    function bindSettingsControls() { document.querySelectorAll("input[data-setting]").forEach(inp => { const k = inp.dataset.setting; inp.checked = Boolean(state.settings[k]); inp.onchange = () => { state.settings[k] = inp.checked; if (k === "amoledTheme") applyTheme(); if (k === "showWelcomeLogo") renderChat(); saveState(); vibrate(8); }; }); }
-    function saveAiAndFirebaseConfig() { state.geminiKey = document.getElementById("geminiKeyInput").value.trim(); state.geminiModel = document.getElementById("geminiModelSelect").value; state.geminiCustomModel = document.getElementById("geminiCustomModelInput").value.trim(); state.firebaseConfigRaw = document.getElementById("firebaseConfigInput").value.trim() || DEFAULT_FIREBASE_CONFIG; saveState(); showToast("Configuration saved"); if (state.firebaseConfigRaw) initFirebaseFromConfig(true); }
+    function bindSettingsControls() {
+      document.querySelectorAll("input[data-setting]").forEach(inp => {
+        const k = inp.dataset.setting;
+        inp.checked = Boolean(state.settings[k]);
+        inp.onchange = () => {
+          state.settings[k] = inp.checked;
+          if (k === "amoledTheme") applyTheme();
+          if (k === "showWelcomeLogo") renderChat();
+          saveState(true, k === "firebaseSync");
+          vibrate(8);
+        };
+      });
+    }
+    function saveAiAndFirebaseConfig() {
+      state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
+      state.geminiModel = document.getElementById("geminiModelSelect").value;
+      state.geminiCustomModel = document.getElementById("geminiCustomModelInput").value.trim();
+      state.firebaseConfigRaw = document.getElementById("firebaseConfigInput").value.trim() || DEFAULT_FIREBASE_CONFIG;
+      saveState(true, true);
+      showToast("Configuration saved");
+      if (state.firebaseConfigRaw) initFirebaseFromConfig(true);
+    }
 
-    /* ================= FIREBASE SYNC ================= */
+    /* ================= FIREBASE SYNC (PER-ACCOUNT FULL STATE) ================= */
     async function initFirebaseFromConfig(notify = false) {
       if (!navigator.onLine || !state.firebaseConfigRaw) return;
       let cfg;
@@ -3131,63 +3165,249 @@
         fbModules = { ...appMod, ...authMod, ...fsMod };
         const fbApp = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
         fbAuth = authMod.getAuth(fbApp); fbDb = fsMod.getFirestore(fbApp);
-        authMod.onAuthStateChanged(fbAuth, async (user) => {
-          fbUser = user; updateAccountCardUI();
-          if (user) {
-            if (!state.welcomedUids.includes(user.uid)) { state.welcomedUids.push(user.uid); saveState(false); playSystemGreeting("welcome"); }
-            if (state.settings.firebaseSync) await pullOrMergeFromFirebase();
-          }
-        });
+        authMod.getRedirectResult(fbAuth).catch(() => {});
+        if (!fbAuthListenerAttached) {
+          fbAuthListenerAttached = true;
+          authMod.onAuthStateChanged(fbAuth, async (user) => {
+            const prevUid = fbUser ? fbUser.uid : null;
+            fbUser = user;
+            updateAccountCardUI();
+            if (user) {
+              // Restore Google account profile; play welcome voice only for brand-new accounts
+              await syncGoogleAccountOnSignIn(user);
+            } else if (prevUid) {
+              switchToGuestWorkspace();
+            }
+          });
+        }
         if (notify) showToast("Firebase connected");
       } catch (err) { if (notify) showToast("Firebase init failed: " + err.message); }
     }
+
     function updateAccountCardUI() {
       const av = document.getElementById("accountAvatar"), nm = document.getElementById("accountName"), st = document.getElementById("accountStatus");
-      if (fbUser) { av.innerHTML = fbUser.photoURL ? `<img src="${fbUser.photoURL}" alt="User" />` : (fbUser.displayName || "U")[0]; nm.textContent = fbUser.displayName || fbUser.email || "Google User"; st.innerHTML = `<span class="status-dot connected"></span><span>Connected</span>`; }
-      else { av.textContent = "G"; nm.textContent = "Sign in with Google"; st.innerHTML = `<span class="status-dot"></span><span>Local Mode</span>`; }
+      if (!av || !nm || !st) return;
+      if (fbUser) {
+        av.innerHTML = fbUser.photoURL ? `<img src="${fbUser.photoURL}" alt="User" />` : (fbUser.displayName || "U")[0];
+        nm.textContent = fbUser.displayName || fbUser.email || "Google User";
+        st.innerHTML = `<span class="status-dot connected"></span><span>Synced to Google</span>`;
+      } else {
+        av.textContent = "G";
+        nm.textContent = "Sign in with Google";
+        st.innerHTML = `<span class="status-dot"></span><span>Local Mode</span>`;
+      }
     }
+
+    function switchToGuestWorkspace() {
+      try {
+        const guestRaw = localStorage.getItem(GUEST_STATE_KEY);
+        state = guestRaw ? normalizeLoadedState(JSON.parse(guestRaw), null) : createBlankState(null);
+      } catch (e) {
+        state = createBlankState(null);
+      }
+      state.ownerUid = null;
+      activeChatId = state.activeChatId || state.chats[0].id;
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      refreshAllUI();
+    }
+
     async function handleGoogleAccountClick() {
       if (!navigator.onLine) return showToast("Offline — login needs internet");
-      if (!fbAuth) await initFirebaseFromConfig(true); if (!fbAuth || !fbModules) return;
-      if (fbUser) { if (confirm(`Sign out of ${fbUser.email}?`)) { await fbModules.signOut(fbAuth); showToast("Signed out"); } return; }
-      try { await fbModules.signInWithPopup(fbAuth, new fbModules.GoogleAuthProvider()); }
-      catch (err) { try { await fbModules.signInWithRedirect(fbAuth, new fbModules.GoogleAuthProvider()); } catch (err2) { showToast("Login failed: " + err2.message); } }
-    }
-    async function pushStateToFirebase() {
-      if (!fbUser || !fbDb || !fbModules || !navigator.onLine) return;
+      if (!fbAuth) await initFirebaseFromConfig(true);
+      if (!fbAuth || !fbModules) return;
+      if (fbUser) {
+        if (confirm(`Sign out of ${fbUser.email || "your Google account"}?`)) {
+          clearTimeout(syncTimer);
+          await pushStateToFirebase(false);
+          writeLocalStateSnapshots();
+          await fbModules.signOut(fbAuth);
+          showToast("Signed out — account saved");
+        }
+        return;
+      }
+      const provider = new fbModules.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try { sessionStorage.setItem(AUTH_FLOW_KEY, "1"); } catch (e) {}
       try {
-        const cleanChats = state.chats.map(c => ({
-          ...c,
-          messages: c.messages.map(m => ({ role: m.role, text: m.text || "", mediaType: m.mediaType || null, mediaName: m.mediaName || null, ts: m.ts || Date.now() }))
-        }));
-        await fbModules.setDoc(fbModules.doc(fbDb, "users", fbUser.uid, "onyx_data", "state"), {
-          vaultPasscode: state.vaultPasscode, panicCode: state.panicCode, chats: cleanChats,
-          projectFolders: state.projectFolders, miniApps: state.miniApps, sharedMemory: state.sharedMemory,
-          schedule: state.schedule, settings: state.settings, appOpenGreetingText: state.appOpenGreetingText, updatedAt: state.updatedAt
-        }, { merge: true });
-      } catch (e) {}
+        await fbModules.signInWithPopup(fbAuth, provider);
+        try { sessionStorage.removeItem(AUTH_FLOW_KEY); } catch (e) {}
+      } catch (err) {
+        if (err && (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")) {
+          try { sessionStorage.removeItem(AUTH_FLOW_KEY); } catch (e) {}
+          return;
+        }
+        try {
+          await fbModules.signInWithRedirect(fbAuth, provider);
+        } catch (err2) {
+          try { sessionStorage.removeItem(AUTH_FLOW_KEY); } catch (e) {}
+          showToast("Login failed: " + err2.message);
+        }
+      }
     }
-    async function pullOrMergeFromFirebase() {
-      if (!fbUser || !fbDb || !fbModules || !navigator.onLine) return;
+
+    function buildCloudPayload() {
+      const cleanChats = state.chats.map(c => ({
+        id: c.id,
+        name: c.name || "New chat",
+        pinned: Boolean(c.pinned),
+        projectId: c.projectId || null,
+        updatedAt: c.updatedAt || Date.now(),
+        messages: (Array.isArray(c.messages) ? c.messages : []).map(m => ({
+          role: m.role,
+          text: m.text || "",
+          mediaType: m.mediaType || null,
+          mediaName: m.mediaName || null,
+          ts: m.ts || Date.now()
+        }))
+      }));
+      const cleanSettings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+      delete cleanSettings.voiceAppOpen;
+      const cleanAudioNames = {
+        welcome: (state.systemAudioNames && state.systemAudioNames.welcome) || "",
+        vault: (state.systemAudioNames && state.systemAudioNames.vault) || "",
+        miniapp_added: (state.systemAudioNames && state.systemAudioNames.miniapp_added) || ""
+      };
+      return {
+        ownerUid: fbUser.uid,
+        email: fbUser.email || "",
+        accountWelcomed: true,
+        vaultPasscode: state.vaultPasscode || "1234",
+        panicCode: state.panicCode || "999",
+        activeChatId: activeChatId || (cleanChats[0] && cleanChats[0].id) || null,
+        chats: cleanChats,
+        projectFolders: Array.isArray(state.projectFolders) ? state.projectFolders : [],
+        miniApps: Array.isArray(state.miniApps) ? state.miniApps : [],
+        sharedMemory: (state.sharedMemory && typeof state.sharedMemory === "object") ? state.sharedMemory : {},
+        schedule: Array.isArray(state.schedule) ? state.schedule : [],
+        settings: cleanSettings,
+        geminiKey: state.geminiKey || "",
+        geminiModel: state.geminiModel || "gemini-3.5-flash-lite",
+        geminiCustomModel: state.geminiCustomModel || "",
+        systemAudioNames: cleanAudioNames,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    async function pushStateToFirebase(notifyError = false) {
+      if (!fbUser || !fbDb || !fbModules || !navigator.onLine) return false;
       try {
-        const snap = await fbModules.getDoc(fbModules.doc(fbDb, "users", fbUser.uid, "onyx_data", "state"));
+        const payload = buildCloudPayload();
+        await fbModules.setDoc(fbModules.doc(fbDb, "users", fbUser.uid, "onyx_data", "state"), payload);
+        fbSyncPending = false;
+        return true;
+      } catch (err) {
+        if (notifyError) showToast("Cloud sync failed: " + (err && err.message ? err.message : "check Firestore rules"));
+        return false;
+      }
+    }
+
+    function applyCloudStateToLocal(cloud, uid) {
+      // Preserve inline image thumbnails on the same device when chat/message timestamps match
+      const prevThumbByKey = {};
+      if (state.ownerUid === uid && Array.isArray(state.chats)) {
+        state.chats.forEach(c => {
+          (c.messages || []).forEach(m => {
+            if (m.mediaDataUrl || m.mediaKey) {
+              prevThumbByKey[`${c.id}_${m.ts}_${m.mediaName || ""}`] = { mediaDataUrl: m.mediaDataUrl || null, mediaKey: m.mediaKey || null };
+            }
+          });
+        });
+      }
+      const next = normalizeLoadedState({ ...cloud, ownerUid: uid, firebaseConfigRaw: state.firebaseConfigRaw }, uid);
+      next.chats.forEach(c => {
+        (c.messages || []).forEach(m => {
+          const hit = prevThumbByKey[`${c.id}_${m.ts}_${m.mediaName || ""}`];
+          if (hit) {
+            if (hit.mediaDataUrl && !m.mediaDataUrl) m.mediaDataUrl = hit.mediaDataUrl;
+            if (hit.mediaKey && !m.mediaKey) m.mediaKey = hit.mediaKey;
+          }
+        });
+      });
+      state = next;
+      activeChatId = state.activeChatId || state.chats[0].id;
+      writeLocalStateSnapshots();
+      refreshAllUI();
+    }
+
+    async function syncGoogleAccountOnSignIn(user) {
+      if (!user || !fbDb || !fbModules || !navigator.onLine) return;
+      const uid = user.uid;
+      let localForUid = null;
+      if (state.ownerUid === uid) {
+        localForUid = state;
+      } else {
+        try {
+          const cachedRaw = localStorage.getItem(UID_STATE_PREFIX + uid);
+          if (cachedRaw) localForUid = normalizeLoadedState(JSON.parse(cachedRaw), uid);
+        } catch (e) {}
+      }
+      try {
+        const snap = await fbModules.getDoc(fbModules.doc(fbDb, "users", uid, "onyx_data", "state"));
         if (snap.exists()) {
           const cloud = snap.data();
-          if ((cloud.updatedAt || 0) > (state.updatedAt || 0)) {
-            if (Array.isArray(cloud.chats) && cloud.chats.length) state.chats = cloud.chats;
-            if (Array.isArray(cloud.projectFolders)) state.projectFolders = cloud.projectFolders;
-            state.miniApps = cloud.miniApps || state.miniApps;
-            state.sharedMemory = { ...state.sharedMemory, ...(cloud.sharedMemory || {}) };
-            state.schedule = cloud.schedule || state.schedule;
-            state.settings = { ...DEFAULT_SETTINGS, ...(cloud.settings || {}) };
-            if (cloud.appOpenGreetingText) state.appOpenGreetingText = cloud.appOpenGreetingText;
-            if (state.geminiModel === "gemini-2.5-flash" || state.geminiModel === "models/gemini-2.5-flash") state.geminiModel = "gemini-3.5-flash-lite";
-            saveState(false); applyTheme(); renderChatHistory(); renderChat(); renderProjectsPage(); showToast("Synced from cloud");
-          } else await pushStateToFirebase();
-        } else await pushStateToFirebase();
-      } catch (e) {}
+          const cloudTs = typeof cloud.updatedAt === "number" ? cloud.updatedAt : 0;
+          const localUidTs = localForUid && typeof localForUid.updatedAt === "number" ? localForUid.updatedAt : 0;
+          try {
+            const wl = JSON.parse(localStorage.getItem(WELCOMED_UIDS_KEY) || "[]");
+            if (!wl.includes(uid)) { wl.push(uid); localStorage.setItem(WELCOMED_UIDS_KEY, JSON.stringify(wl)); }
+          } catch (e) {}
+          if (!localForUid || cloudTs >= localUidTs) {
+            applyCloudStateToLocal(cloud, uid);
+            showToast("Account settings & data restored");
+          } else {
+            state = localForUid;
+            state.ownerUid = uid;
+            activeChatId = state.activeChatId || state.chats[0].id;
+            writeLocalStateSnapshots();
+            refreshAllUI();
+            await pushStateToFirebase(false);
+            showToast("Synced offline changes to Google");
+          }
+        } else {
+          // Brand-new Google account: play New Account Welcome Voice once
+          let welcomedList = [];
+          try { welcomedList = JSON.parse(localStorage.getItem(WELCOMED_UIDS_KEY) || "[]"); } catch (e) { welcomedList = []; }
+          const isBrandNewAccount = !welcomedList.includes(uid);
+          if (localForUid) {
+            state = localForUid;
+          } else if (!state.ownerUid && state.updatedAt > 0) {
+            state.ownerUid = uid;
+          } else {
+            state = createBlankState(uid);
+            state.updatedAt = Date.now();
+          }
+          state.ownerUid = uid;
+          state.accountWelcomed = true;
+          activeChatId = state.activeChatId || state.chats[0].id;
+          if (isBrandNewAccount) {
+            welcomedList.push(uid);
+            try { localStorage.setItem(WELCOMED_UIDS_KEY, JSON.stringify(welcomedList)); } catch (e) {}
+            playSystemGreeting("welcome", false);
+          }
+          writeLocalStateSnapshots();
+          refreshAllUI();
+          await pushStateToFirebase(false);
+          showToast("Google account workspace created");
+        }
+      } catch (err) {
+        if (localForUid) {
+          state = localForUid;
+          activeChatId = state.activeChatId || state.chats[0].id;
+          writeLocalStateSnapshots();
+          refreshAllUI();
+        }
+        showToast("Cloud restore error: " + (err && err.message ? err.message : "offline"));
+      }
     }
-    async function forceCloudSync() { if (!fbUser) return showToast("Sign in first"); await pushStateToFirebase(); showToast("Sync complete"); }
+
+    async function forceCloudSync() {
+      if (!fbUser) return showToast("Sign in with Google first");
+      if (!navigator.onLine) return showToast("Offline — connect to internet to sync");
+      state.updatedAt = Date.now();
+      writeLocalStateSnapshots();
+      const ok = await pushStateToFirebase(true);
+      if (ok) showToast("Account & settings synced to Google");
+    }
 
     function downloadBlob(blob, filename) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); }
     function openModal(id) { document.getElementById(id).classList.add("open"); }
