@@ -131,6 +131,7 @@
     .brand-name-wrap { display: flex; flex-direction: column; }
     .brand-name { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.2px; color: var(--text-main); line-height: 1.15; }
     .brand-sub { font-size: 0.64rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-top: 2px; }
+    .brand-version { font-size: 0.62rem; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 500; margin-top: 2px; opacity: 0.8; }
 
     .sidebar-action-wrap { padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
     .sidebar-nav-item {
@@ -663,6 +664,43 @@
       background: rgba(255,255,255,0.14); border: none; color: #ffffff;
       padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
+  
+    /* ================= MULTI-FILE MINI-APP EDITOR TABS ================= */
+    .file-tabs-bar {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      padding: 4px 0 10px; scrollbar-width: none;
+    }
+    .file-tabs-bar::-webkit-scrollbar { display: none; }
+    .file-tab {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-app);
+      color: var(--text-muted); font-size: 0.77rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .file-tab.active {
+      background: var(--bg-surface-2); color: var(--text-main);
+      border-color: var(--accent); font-weight: 600;
+    }
+    .file-tab-close {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; border-radius: 50%;
+      color: var(--text-dim); font-size: 13px; line-height: 1;
+    }
+    .file-tab-close:hover { background: rgba(255,255,255,0.12); color: var(--text-main); }
+    .file-tab-add {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 11px; border-radius: 999px;
+      border: 1px dashed var(--border-strong); background: transparent;
+      color: var(--text-muted); font-size: 0.76rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .file-tab-add:hover { color: var(--text-main); border-color: var(--accent); }
+    .file-meta-line {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--text-dim); margin: 2px 0 6px;
+    }
   </style>
 </head>
 <body>
@@ -699,6 +737,7 @@
           <div class="brand-name-wrap">
             <span class="brand-name">Onyx</span>
             <span class="brand-sub">by KAIRO</span>
+            <span class="brand-version">v9</span>
           </div>
         </div>
         <button class="icon-btn" onclick="closeSidebar()" aria-label="Close sidebar">
@@ -765,8 +804,8 @@
         </div>
 
         <div class="topbar-right">
-          <button class="icon-btn" onclick="clearCurrentChat()" title="Clear chat" aria-label="Clear chat">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <button class="icon-btn" onclick="createNewChat()" title="New chat" aria-label="New chat">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
           <button class="icon-btn" id="threeDotBtn" onclick="toggleThreeDotMenu(event)" title="Options" aria-label="More options">
             <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -808,6 +847,12 @@
               </span>
             </button>
             <div class="menu-sep"></div>
+            <button class="menu-item" onclick="clearCurrentChat();closeThreeDotMenu()">
+              <span class="menu-item-left">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Clear chat</span>
+              </span>
+            </button>
             <button class="menu-item danger" onclick="promptDeleteChat(activeChatId);closeThreeDotMenu()">
               <span class="menu-item-left">
                 <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
@@ -1286,15 +1331,24 @@
           <div class="btn-row"><button class="btn primary sm" id="aiFactoryBtn" onclick="generateMiniAppWithAI()">Generate Mini-App</button></div>
         </div>
         <div class="panel-card">
-          <div class="panel-heading" id="editorModeHeading">1. Paste, Load, or Edit HTML Mini-App</div>
-          <input type="file" id="loadHtmlFileInput" accept=".html,.htm,text/html" style="display:none" onchange="loadHtmlFromFile(event)" />
-          <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
-            <button class="btn sm" onclick="document.getElementById('loadHtmlFileInput').click()">Load .html</button>
+          <div class="panel-heading" id="editorModeHeading">1. Multi-File Mini-App Project Editor</div>
+          <input type="file" id="loadHtmlFileInput" multiple accept=".html,.htm,.css,.js,.mjs,.json,.txt,.svg,text/html,text/css,text/javascript,application/json" style="display:none" onchange="loadHtmlFromFile(event)" />
+          <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+            <button class="btn sm" onclick="document.getElementById('loadHtmlFileInput').click()">Load Files</button>
+            <button class="btn sm" onclick="promptAddMiniAppFile()">+ Add File</button>
             <button class="btn sm" onclick="pasteToAddBox()">Paste</button>
-            <button class="btn sm danger" onclick="resetAppEditor()">Clear</button>
+            <button class="btn sm danger" onclick="resetAppEditor()">Clear All</button>
           </div>
-          <textarea id="newAppHtml" class="code-textarea" placeholder="Paste your complete HTML mini-app code here..."></textarea>
-          <div class="btn-row"><button class="btn primary" id="analyzeBtn" onclick="analyzeAndPreviewHtml()">Analyze &amp; Preview</button></div>
+          <div class="file-tabs-bar" id="miniAppFileTabs"></div>
+          <div class="file-meta-line">
+            <span id="activeFileLabel">Editing: index.html</span>
+            <span id="fileCountLabel">1 file</span>
+          </div>
+          <textarea id="newAppHtml" class="code-textarea" placeholder="Paste code for the active file (index.html, style.css, app.js, sw.js, manifest.json)..." oninput="syncActiveMiniAppFileContent()"></textarea>
+          <div class="btn-row">
+            <button class="btn primary" id="analyzeBtn" onclick="analyzeAndPreviewHtml()">Analyze &amp; Preview</button>
+            <button class="btn sm" onclick="exportDraftMiniAppZip()">Export .zip</button>
+          </div>
           <div id="analyzerReport" class="report-box"></div>
           <div id="previewFrameWrap" class="preview-frame-wrap">
             <div class="preview-frame-bar"><span>Live Interactive Preview (Error Trap Active)</span><button class="btn sm" onclick="refreshTestPreview()">Reload</button></div>
@@ -1476,6 +1530,7 @@
     };
 
     let activeChatId = null, isChatBusy = false, editingMiniAppId = null, pendingAudioBlob = null, pendingAudioName = "";
+    let draftMiniAppFiles = { "index.html": "" }, activeDraftFile = "index.html";
     let lastPreviewRuntimeErrors = [], runningMiniApp = null;
     let fbModules = null, fbAuth = null, fbDb = null, fbUser = null, syncTimer = null;
     let currentProjectFilter = "all";
@@ -1556,7 +1611,7 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       loadState(); applyTheme(); renderChatHistory(); renderChat();
-      bindSettingsControls(); setupSwipeGestures(); setupDoubleTapSensor(); setupPanicCalculatorHoldExit(); setupShakeDetector();
+      bindSettingsControls(); renderMiniAppFileTabs(); setupSwipeGestures(); setupDoubleTapSensor(); setupPanicCalculatorHoldExit(); setupShakeDetector();
       try { localStorage.removeItem(HIDDEN_AT_KEY); } catch (e) {}
       setupLifecycleMonitor();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -2509,15 +2564,238 @@
       const btn = document.getElementById("aiFactoryBtn"); btn.disabled = true; btn.textContent = "Generating...";
       try {
         const raw = await callGeminiAPI([{ role: "user", parts: [{ text: `Build a complete, polished, mobile-first, dark-mode (jet black #000 background) single-file HTML/CSS/JS mini-app for: "${prompt}". Use window.OnyxMemory.get(key) and window.OnyxMemory.set(key, val) to persist data. Return ONLY raw valid HTML starting with <!DOCTYPE html> and ending with </html>.` }] }], "You are an expert mobile web-app engineer building single-file HTML mini-apps for Onyx OS.");
-        document.getElementById("newAppHtml").value = stripCodeFences(raw);
+        draftMiniAppFiles["index.html"] = stripCodeFences(raw);
+        activeDraftFile = "index.html";
+        renderMiniAppFileTabs();
         if (!document.getElementById("newAppName").value) document.getElementById("newAppName").value = prompt.slice(0, 22);
         showToast("Mini-App generated"); await analyzeAndPreviewHtml();
       } catch (err) { showToast("AI Factory failed: " + err.message); }
       finally { btn.disabled = false; btn.textContent = "Generate Mini-App"; }
     }
-    function loadHtmlFromFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById("newAppHtml").value = r.result || ""; if (!document.getElementById("newAppName").value) document.getElementById("newAppName").value = f.name.replace(/\.html?$/i, ""); showToast(`Loaded ${f.name}`); }; r.readAsText(f); e.target.value = ""; }
-    async function pasteToAddBox() { try { document.getElementById("newAppHtml").value = await navigator.clipboard.readText(); showToast("Pasted HTML"); } catch (e) { showToast("Tap inside the box to paste manually"); } }
-    function resetAppEditor() { editingMiniAppId = null; document.getElementById("editorModeHeading").textContent = "1. Paste, Load, or Edit HTML Mini-App"; document.getElementById("newAppHtml").value = ""; document.getElementById("newAppName").value = ""; document.getElementById("newAppCode").value = ""; document.getElementById("analyzerReport").className = "report-box"; document.getElementById("analyzerReport").innerHTML = ""; document.getElementById("previewFrameWrap").classList.remove("show"); clearPendingMiniAppAudio(); }
+    function normalizeFileKey(name) {
+      return String(name || "").trim().replace(/^\.\//, "").replace(/^\/+/, "");
+    }
+    function syncActiveMiniAppFileContent() {
+      const box = document.getElementById("newAppHtml");
+      if (!box || !activeDraftFile) return;
+      draftMiniAppFiles[activeDraftFile] = box.value;
+    }
+    function renderMiniAppFileTabs() {
+      const bar = document.getElementById("miniAppFileTabs");
+      if (!bar) return;
+      const names = Object.keys(draftMiniAppFiles);
+      if (!names.length) {
+        draftMiniAppFiles = { "index.html": "" };
+        activeDraftFile = "index.html";
+      }
+      if (!draftMiniAppFiles.hasOwnProperty(activeDraftFile)) {
+        activeDraftFile = draftMiniAppFiles.hasOwnProperty("index.html") ? "index.html" : Object.keys(draftMiniAppFiles)[0];
+      }
+      const allNames = Object.keys(draftMiniAppFiles);
+      bar.innerHTML = allNames.map(nm => {
+        const isAct = nm === activeDraftFile;
+        const canClose = allNames.length > 1 && nm !== "index.html";
+        return `<button type="button" class="file-tab ${isAct ? "active" : ""}" onclick="switchDraftFile('${escapeAttr(nm)}')"><span>${escapeHtml(nm)}</span>${canClose ? `<span class="file-tab-close" onclick="event.stopPropagation();removeDraftFile('${escapeAttr(nm)}')" title="Remove">&times;</span>` : ""}</button>`;
+      }).join("") + `<button type="button" class="file-tab-add" onclick="promptAddMiniAppFile()">+ New</button>`;
+      const lbl = document.getElementById("activeFileLabel");
+      const cnt = document.getElementById("fileCountLabel");
+      if (lbl) lbl.textContent = `Editing: ${activeDraftFile}`;
+      if (cnt) cnt.textContent = `${allNames.length} file${allNames.length === 1 ? "" : "s"}`;
+      const box = document.getElementById("newAppHtml");
+      if (box && box.value !== (draftMiniAppFiles[activeDraftFile] || "")) {
+        box.value = draftMiniAppFiles[activeDraftFile] || "";
+      }
+    }
+    function switchDraftFile(name) {
+      syncActiveMiniAppFileContent();
+      if (!draftMiniAppFiles.hasOwnProperty(name)) return;
+      activeDraftFile = name;
+      renderMiniAppFileTabs();
+    }
+    function promptAddMiniAppFile() {
+      syncActiveMiniAppFileContent();
+      const raw = prompt("New file name (e.g. style.css, app.js, sw.js, manifest.json, page2.html):");
+      if (!raw) return;
+      const clean = normalizeFileKey(raw);
+      if (!clean) return showToast("Invalid filename");
+      if (!draftMiniAppFiles.hasOwnProperty(clean)) {
+        draftMiniAppFiles[clean] = "";
+      }
+      activeDraftFile = clean;
+      renderMiniAppFileTabs();
+      showToast(`Opened ${clean}`);
+    }
+    function removeDraftFile(name) {
+      if (name === "index.html" && Object.keys(draftMiniAppFiles).length <= 1) return;
+      delete draftMiniAppFiles[name];
+      if (activeDraftFile === name) {
+        activeDraftFile = draftMiniAppFiles.hasOwnProperty("index.html") ? "index.html" : Object.keys(draftMiniAppFiles)[0];
+      }
+      renderMiniAppFileTabs();
+      showToast(`Removed ${name}`);
+    }
+    function bundleMultiFileApp(filesMap) {
+      const files = filesMap && typeof filesMap === "object" ? filesMap : { "index.html": "" };
+      const entryKey = files.hasOwnProperty("index.html") ? "index.html" : (Object.keys(files).find(k => /\.html?$/i.test(k)) || Object.keys(files)[0]);
+      let out = String(files[entryKey] || "");
+      // Inline matching <link rel="stylesheet" href="..."> with project CSS files
+      out = out.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi, (full, href) => {
+        const key = normalizeFileKey(href.split("?")[0]);
+        if (files.hasOwnProperty(key)) return `<style data-bundled="${escapeAttr(key)}">
+${files[key]}
+</style>`;
+        return full;
+      });
+      // Inline matching <script src="..."></script> with project JS files
+      out = out.replace(/<script([^>]+)src=["']([^"']+\.m?js)["']([^>]*)><\/script>/gi, (full, pre, src, post) => {
+        const key = normalizeFileKey(src.split("?")[0]);
+        if (files.hasOwnProperty(key)) return `<script${pre} data-bundled="${escapeAttr(key)}"${post}>
+${files[key]}
+<\/script>`;
+        return full;
+      });
+      // Append any remaining non-empty CSS/JS files not explicitly linked in index.html (skip sw.js)
+      Object.keys(files).forEach(k => {
+        const content = String(files[k] || "").trim();
+        if (!content || k === entryKey) return;
+        const low = k.toLowerCase();
+        if (low.endsWith(".css") && !out.includes(`data-bundled="${escapeAttr(k)}"`)) {
+          const styleTag = `<style data-bundled="${escapeAttr(k)}">
+${content}
+</style>`;
+          out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, styleTag + "
+</head>") : styleTag + "
+" + out;
+        }
+      });
+      return out;
+    }
+    function getDraftBundledHtml() {
+      syncActiveMiniAppFileContent();
+      return bundleMultiFileApp(draftMiniAppFiles);
+    }
+    function buildMultiFileZip(filesObj) {
+      const enc = new TextEncoder();
+      const entries = Object.keys(filesObj).filter(k => k.trim());
+      const localParts = [], cdParts = [];
+      let offset = 0;
+      entries.forEach(name => {
+        const nameBytes = enc.encode(name);
+        const rawBytes = enc.encode(String(filesObj[name] || ""));
+        const crc = crc32Bytes(rawBytes);
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const ldv = new DataView(lh), lu8 = new Uint8Array(lh);
+        let p = 0;
+        ldv.setUint32(p, 0x04034b50, true); p += 4;
+        ldv.setUint16(p, 20, true); p += 2;
+        ldv.setUint16(p, 0, true); p += 2;
+        ldv.setUint16(p, 0, true); p += 2;
+        ldv.setUint16(p, 0, true); p += 2;
+        ldv.setUint16(p, 0, true); p += 2;
+        ldv.setUint32(p, crc, true); p += 4;
+        ldv.setUint32(p, rawBytes.length, true); p += 4;
+        ldv.setUint32(p, rawBytes.length, true); p += 4;
+        ldv.setUint16(p, nameBytes.length, true); p += 2;
+        ldv.setUint16(p, 0, true); p += 2;
+        lu8.set(nameBytes, p);
+        localParts.push(lu8, rawBytes);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cdv = new DataView(ch), cu8 = new Uint8Array(ch);
+        p = 0;
+        cdv.setUint32(p, 0x02014b50, true); p += 4;
+        cdv.setUint16(p, 20, true); p += 2;
+        cdv.setUint16(p, 20, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint32(p, crc, true); p += 4;
+        cdv.setUint32(p, rawBytes.length, true); p += 4;
+        cdv.setUint32(p, rawBytes.length, true); p += 4;
+        cdv.setUint16(p, nameBytes.length, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint16(p, 0, true); p += 2;
+        cdv.setUint32(p, 0, true); p += 4;
+        cdv.setUint32(p, offset, true); p += 4;
+        cu8.set(nameBytes, p);
+        cdParts.push(cu8);
+        offset += lu8.length + rawBytes.length;
+      });
+      const cdSize = cdParts.reduce((s, a) => s + a.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const edv = new DataView(eocd);
+      let ep = 0;
+      edv.setUint32(ep, 0x06054b50, true); ep += 4;
+      edv.setUint16(ep, 0, true); ep += 2;
+      edv.setUint16(ep, 0, true); ep += 2;
+      edv.setUint16(ep, entries.length, true); ep += 2;
+      edv.setUint16(ep, entries.length, true); ep += 2;
+      edv.setUint32(ep, cdSize, true); ep += 4;
+      edv.setUint32(ep, offset, true); ep += 4;
+      edv.setUint16(ep, 0, true);
+      return new Blob([...localParts, ...cdParts, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+    function exportDraftMiniAppZip() {
+      syncActiveMiniAppFileContent();
+      const name = (document.getElementById("newAppName").value.trim() || "onyx-miniapp").replace(/[^a-z0-9_-]+/gi, "_");
+      const blob = buildMultiFileZip(draftMiniAppFiles);
+      downloadBlob(blob, `${name}.zip`);
+      showToast(`Exported ${name}.zip`);
+    }
+    function exportInstalledAppZip(id) {
+      const a = state.miniApps.find(x => x.id === id);
+      if (!a) return;
+      const files = (a.files && Object.keys(a.files).length) ? a.files : { "index.html": a.html || "" };
+      const name = (a.name || "onyx-miniapp").replace(/[^a-z0-9_-]+/gi, "_");
+      downloadBlob(buildMultiFileZip(files), `${name}.zip`);
+      showToast(`Exported ${name}.zip`);
+    }
+    async function loadHtmlFromFile(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      syncActiveMiniAppFileContent();
+      for (const f of files) {
+        const text = await f.text();
+        const key = normalizeFileKey(f.name);
+        draftMiniAppFiles[key] = text;
+        if (key === "index.html" || !draftMiniAppFiles.hasOwnProperty(activeDraftFile)) activeDraftFile = key;
+        if (!document.getElementById("newAppName").value && /\.html?$/i.test(f.name)) {
+          document.getElementById("newAppName").value = f.name.replace(/\.html?$/i, "");
+        }
+      }
+      if (!draftMiniAppFiles["index.html"] && Object.keys(draftMiniAppFiles).length === 1) {
+        const only = Object.keys(draftMiniAppFiles)[0];
+        if (/\.html?$/i.test(only)) activeDraftFile = only;
+      }
+      renderMiniAppFileTabs();
+      showToast(`Loaded ${files.length} file${files.length === 1 ? "" : "s"}`);
+      e.target.value = "";
+    }
+    async function pasteToAddBox() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        document.getElementById("newAppHtml").value = txt;
+        syncActiveMiniAppFileContent();
+        showToast(`Pasted into ${activeDraftFile}`);
+      } catch (e) { showToast("Tap inside the box to paste manually"); }
+    }
+    function resetAppEditor() {
+      editingMiniAppId = null;
+      draftMiniAppFiles = { "index.html": "" };
+      activeDraftFile = "index.html";
+      document.getElementById("editorModeHeading").textContent = "1. Multi-File Mini-App Project Editor";
+      document.getElementById("newAppHtml").value = "";
+      document.getElementById("newAppName").value = "";
+      document.getElementById("newAppCode").value = "";
+      document.getElementById("analyzerReport").className = "report-box";
+      document.getElementById("analyzerReport").innerHTML = "";
+      document.getElementById("previewFrameWrap").classList.remove("show");
+      renderMiniAppFileTabs();
+      clearPendingMiniAppAudio();
+    }
 
     function runOfflineHtmlAnalyzer(htmlStr) {
       const errors = [], lines = htmlStr.split("\n"), voidTags = new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]), stack = [];
@@ -2573,7 +2851,7 @@
       }
     });
     async function analyzeAndPreviewHtml() {
-      const code = document.getElementById("newAppHtml").value.trim(); if (!code) return showToast("Paste HTML code first");
+      const code = getDraftBundledHtml().trim(); if (!code) return showToast("Add HTML code in index.html first");
       lastPreviewRuntimeErrors = [];
       const rep = document.getElementById("analyzerReport"), errs = runOfflineHtmlAnalyzer(code);
       document.getElementById("previewFrameWrap").classList.add("show");
@@ -2595,23 +2873,26 @@
         } catch (err) { rep.innerHTML += `<div class="report-line">AI scan skipped (${escapeHtml(err.message)})</div>`; }
       }
     }
-    function refreshTestPreview() { const c = document.getElementById("newAppHtml").value.trim(); if (c) document.getElementById("testPreviewFrame").srcdoc = injectErrorTrapAndMemory(c, true); }
+    function refreshTestPreview() { const c = getDraftBundledHtml().trim(); if (c) document.getElementById("testPreviewFrame").srcdoc = injectErrorTrapAndMemory(c, true); }
     function pickPendingMiniAppAudio(e) { const f = e.target.files && e.target.files[0]; if (!f) return; pendingAudioBlob = f; pendingAudioName = f.name; document.getElementById("pendingAudioName").textContent = f.name; document.getElementById("pendingAudioName").style.display = "inline-flex"; document.getElementById("testPendingAudioBtn").style.display = "inline-flex"; document.getElementById("clearPendingAudioBtn").style.display = "inline-flex"; e.target.value = ""; }
     function testPendingMiniAppAudio() { if (!pendingAudioBlob) return; const u = URL.createObjectURL(pendingAudioBlob), a = new Audio(u); a.onended = () => URL.revokeObjectURL(u); a.play(); }
     function clearPendingMiniAppAudio() { pendingAudioBlob = null; pendingAudioName = ""; document.getElementById("pendingAudioName").style.display = "none"; document.getElementById("testPendingAudioBtn").style.display = "none"; document.getElementById("clearPendingAudioBtn").style.display = "none"; }
 
     async function confirmInstallMiniApp() {
-      const html = document.getElementById("newAppHtml").value.trim(), name = document.getElementById("newAppName").value.trim(), code = document.getElementById("newAppCode").value.trim();
+      syncActiveMiniAppFileContent();
+      const filesCopy = { ...draftMiniAppFiles };
+      const html = bundleMultiFileApp(filesCopy).trim();
+      const name = document.getElementById("newAppName").value.trim(), code = document.getElementById("newAppCode").value.trim();
       if (!html || !name || !code) return showToast("Fill HTML, name, and code");
       if (code.toLowerCase() === state.vaultPasscode.toLowerCase()) return showToast("Cannot match Vault Passcode");
       if (state.panicCode && code.toLowerCase() === state.panicCode.toLowerCase()) return showToast("Cannot match Panic Code");
       if (state.miniApps.find(a => a.code.toLowerCase() === code.toLowerCase() && a.id !== editingMiniAppId)) return showToast(`Code "${code}" already in use`);
       if (editingMiniAppId) {
         const t = state.miniApps.find(a => a.id === editingMiniAppId);
-        if (t) { t.name = name; t.code = code; t.html = html; t.updatedAt = Date.now(); if (pendingAudioBlob) { await idbPut("mini_audio_" + t.id, pendingAudioBlob); t.audioName = pendingAudioName; } }
+        if (t) { t.name = name; t.code = code; t.html = html; t.files = filesCopy; t.updatedAt = Date.now(); if (pendingAudioBlob) { await idbPut("mini_audio_" + t.id, pendingAudioBlob); t.audioName = pendingAudioName; } }
         showToast(`Updated "${name}"`);
       } else {
-        const app = { id: "app_" + Date.now(), name, code, html, audioName: pendingAudioName || "", createdAt: Date.now() };
+        const app = { id: "app_" + Date.now(), name, code, html, files: filesCopy, audioName: pendingAudioName || "", createdAt: Date.now() };
         if (pendingAudioBlob) await idbPut("mini_audio_" + app.id, pendingAudioBlob);
         state.miniApps.unshift(app); playSystemGreeting("miniapp_added"); showToast(`Installed "${name}"`);
       }
@@ -2620,10 +2901,10 @@
     function renderInstalledApps() {
       const c = document.getElementById("installedAppsList");
       if (!state.miniApps.length) { c.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">No mini-apps installed yet.</p>`; return; }
-      c.innerHTML = state.miniApps.map(a => `<div class="miniapp-card"><div class="miniapp-top"><strong>${escapeHtml(a.name)}</strong><span class="code-badge">${escapeHtml(a.code)}</span></div><div style="font-size:0.74rem;color:var(--text-muted);">${a.html.split("\n").length} lines • ${a.audioName ? escapeHtml(a.audioName) : "Auto voice"}</div><div class="btn-row"><button class="btn primary sm" onclick="launchMiniAppById('${a.id}')">Launch</button><button class="btn sm" onclick="editMiniAppById('${a.id}')">Edit</button><button class="btn danger sm" onclick="deleteMiniAppById('${a.id}')">Delete</button></div></div>`).join("");
+      c.innerHTML = state.miniApps.map(a => { const fc = a.files ? Object.keys(a.files).length : 1; return `<div class="miniapp-card"><div class="miniapp-top"><strong>${escapeHtml(a.name)}</strong><span class="code-badge">${escapeHtml(a.code)}</span></div><div style="font-size:0.74rem;color:var(--text-muted);">${fc} file${fc===1?"":"s"} • ${a.html.split("\n").length} lines • ${a.audioName ? escapeHtml(a.audioName) : "Auto voice"}</div><div class="btn-row"><button class="btn primary sm" onclick="launchMiniAppById('${a.id}')">Launch</button><button class="btn sm" onclick="editMiniAppById('${a.id}')">Edit</button><button class="btn sm" onclick="exportInstalledAppZip('${a.id}')">.zip</button><button class="btn danger sm" onclick="deleteMiniAppById('${a.id}')">Delete</button></div></div>`; }).join("");
     }
     function launchMiniAppById(id) { const a = state.miniApps.find(x => x.id === id); if (a) { closeVaultLayer(); launchMiniApp(a); } }
-    function editMiniAppById(id) { const a = state.miniApps.find(x => x.id === id); if (!a) return; editingMiniAppId = a.id; document.getElementById("editorModeHeading").textContent = `Editing: ${a.name}`; document.getElementById("newAppHtml").value = a.html; document.getElementById("newAppName").value = a.name; document.getElementById("newAppCode").value = a.code; clearPendingMiniAppAudio(); if (a.audioName) { document.getElementById("pendingAudioName").textContent = "Saved: " + a.audioName; document.getElementById("pendingAudioName").style.display = "inline-flex"; } switchVaultTab("add"); }
+    function editMiniAppById(id) { const a = state.miniApps.find(x => x.id === id); if (!a) return; editingMiniAppId = a.id; draftMiniAppFiles = (a.files && Object.keys(a.files).length) ? { ...a.files } : { "index.html": a.html || "" }; activeDraftFile = draftMiniAppFiles.hasOwnProperty("index.html") ? "index.html" : Object.keys(draftMiniAppFiles)[0]; document.getElementById("editorModeHeading").textContent = `Editing: ${a.name}`; renderMiniAppFileTabs(); document.getElementById("newAppName").value = a.name; document.getElementById("newAppCode").value = a.code; clearPendingMiniAppAudio(); if (a.audioName) { document.getElementById("pendingAudioName").textContent = "Saved: " + a.audioName; document.getElementById("pendingAudioName").style.display = "inline-flex"; } switchVaultTab("add"); }
     async function deleteMiniAppById(id) { state.miniApps = state.miniApps.filter(a => a.id !== id); await idbDelete("mini_audio_" + id); saveState(); renderInstalledApps(); showToast("Mini-app removed"); }
 
     function refreshFinderAppSelect() { document.getElementById("finderAppSelect").innerHTML = `<option value="">-- Paste Custom HTML Below --</option>` + state.miniApps.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.code)})</option>`).join(""); }
@@ -2708,7 +2989,7 @@
     function renderSharedMemoryList() { const el = document.getElementById("sharedMemoryList"), keys = Object.keys(state.sharedMemory); el.innerHTML = keys.length ? keys.map(k => `<div class="task-item"><span><strong>${escapeHtml(k)}:</strong> ${escapeHtml(String(state.sharedMemory[k]))}</span><button class="btn danger sm" onclick="deleteSharedMemoryItem('${escapeAttr(k)}')">Delete</button></div>`).join("") : `<p style="font-size:0.8rem;color:var(--text-dim);">No shared memory entries yet.</p>`; }
     function addSharedMemoryItem() { const k = document.getElementById("memKeyInput").value.trim(), v = document.getElementById("memValInput").value.trim(); if (!k) return; state.sharedMemory[k] = v; saveState(); document.getElementById("memKeyInput").value = ""; document.getElementById("memValInput").value = ""; renderSharedMemoryList(); showToast("Memory updated"); }
     function deleteSharedMemoryItem(k) { delete state.sharedMemory[k]; saveState(); renderSharedMemoryList(); }
-    function launchMiniApp(app) { runningMiniApp = app; playMiniAppGreeting(app); document.getElementById("doubleTapExitZone").classList.toggle("active", Boolean(state.settings.doubleTapExit)); document.getElementById("miniAppFrame").srcdoc = injectErrorTrapAndMemory(app.html, false); document.getElementById("miniAppRunner").classList.add("open"); try { history.pushState({ onyxMiniApp: app.id }, ""); } catch (e) {} }
+    function launchMiniApp(app) { runningMiniApp = app; playMiniAppGreeting(app); document.getElementById("doubleTapExitZone").classList.toggle("active", Boolean(state.settings.doubleTapExit)); const bundledAppHtml = (app.files && Object.keys(app.files).length) ? bundleMultiFileApp(app.files) : app.html; document.getElementById("miniAppFrame").srcdoc = injectErrorTrapAndMemory(bundledAppHtml, false); document.getElementById("miniAppRunner").classList.add("open"); try { history.pushState({ onyxMiniApp: app.id }, ""); } catch (e) {} }
     function closeMiniApp(pop = true) { if (!runningMiniApp) return; runningMiniApp = null; document.getElementById("miniAppRunner").classList.remove("open"); document.getElementById("miniAppFrame").srcdoc = ""; if (pop && history.state && history.state.onyxMiniApp) history.back(); }
     function setupDoubleTapSensor() { let last = 0; document.getElementById("doubleTapExitZone").addEventListener("click", () => { const now = Date.now(); if (now - last < 360) closeMiniApp(true); last = now; }); }
 
